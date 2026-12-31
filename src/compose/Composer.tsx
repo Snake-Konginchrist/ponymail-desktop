@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { CalendarClock, Paperclip, PenLine, Send, X } from "lucide-react";
+import { Clock, Paperclip, Send, X } from "lucide-react";
 import type { Account, Draft } from "../models";
 import Attachments from "./Attachments";
 import Confirmation, { type Mode } from "./Confirmation";
@@ -9,6 +9,7 @@ import Envelope from "./Envelope";
 import { checkTime, prepare } from "./delivery";
 import { formatBytes, payloadSize, readFiles } from "./files";
 import { useDraft } from "./useDraft";
+import { t } from "../i18n";
 import "./window.css";
 import "./editor.css";
 import "./sheets.css";
@@ -20,6 +21,7 @@ interface Props {
   onSend: (draft: Draft, when: number | null) => Promise<void>;
 }
 
+// i18n: "尚未保存", "正在保存…", "草稿已保存", "保存失败，点击重试"
 const states = {
   idle: "",
   dirty: "尚未保存",
@@ -29,7 +31,7 @@ const states = {
 };
 
 function message(cause: unknown) {
-  return cause instanceof Error ? cause.message : String(cause);
+  return t(cause instanceof Error ? cause.message : String(cause));
 }
 
 export default function Composer({
@@ -49,7 +51,7 @@ export default function Composer({
   const [reading, setReading] = useState(false);
   const [error, setError] = useState("");
   const picker = useRef<HTMLInputElement>(null);
-  const title = draft.replyId ? "回复邮件" : "写邮件";
+  const title = draft.replyId ? t("回复邮件") : t("写邮件");
 
   async function attach(files: File[]) {
     if (!files.length || reading) return;
@@ -69,7 +71,7 @@ export default function Composer({
     setError("");
     if (action !== "close") {
       try {
-        if (!account) throw new Error("请先选择可用的发件账号。");
+        if (!account) throw new Error(t("请先选择可用的发件账号。"));
         prepare(draft, "");
       } catch (cause) {
         setError(message(cause));
@@ -102,7 +104,6 @@ export default function Composer({
   return (
     <Dialog main title={title} onCancel={() => ask("close")}>
       <header className="compose-header">
-        <PenLine size={18} />
         <h2>{title}</h2>
         <span className="compose-status" role="status">
           {status === "failed" ? (
@@ -113,17 +114,17 @@ export default function Composer({
                 void flush();
               }}
             >
-              {states.failed}
+              {t(states.failed)}
             </button>
           ) : (
-            states[status]
+            states[status] && t(states[status])
           )}
         </span>
         <button
           type="button"
           className="compose-icon"
-          aria-label="关闭写信窗口"
-          title="关闭 (Esc)"
+          aria-label={t("关闭写信窗口")}
+          title={t("关闭 (Esc)")}
           disabled={reading}
           onClick={() => ask("close")}
         >
@@ -150,7 +151,7 @@ export default function Composer({
           <button
             type="button"
             className="compose-icon"
-            aria-label="关闭提示"
+            aria-label={t("关闭提示")}
             onClick={() => setError("")}
           >
             <X size={15} />
@@ -163,7 +164,7 @@ export default function Composer({
           ref={picker}
           type="file"
           multiple
-          aria-label="选择附件"
+          aria-label={t("选择附件")}
           onChange={(event) => {
             const files = Array.from(event.target.files ?? []);
             // 清空原生选择，允许移除后再次选择同一个文件。
@@ -174,28 +175,28 @@ export default function Composer({
         <button
           type="button"
           disabled={reading}
-          title="添加附件（编码后合计不超过 15 MB）"
+          title={t("添加附件（编码后合计不超过 15 MB）")}
           onClick={() => picker.current?.click()}
         >
           <Paperclip size={16} />
-          {reading ? "读取中…" : "附件"}
+          {reading ? t("读取中…") : t("附件")}
           {draft.files.length > 0 && " (" + draft.files.length + ")"}
         </button>
-        <small title="附件编码后的总大小">
+        <small title={t("附件编码后合计不超过 15 MB")}>
           {draft.files.length
             ? formatBytes(payloadSize(draft.files)) + " / 15 MB"
-            : "上限 15 MB"}
+            : t("草稿保存在本机")}
         </small>
         <button
           type="button"
           className="compose-timed"
           disabled={reading}
-          aria-label="定时发送"
-          title="定时发送"
+          aria-label={t("定时发送")}
+          title={t("定时发送")}
           onClick={() => ask("schedule")}
         >
-          <CalendarClock size={16} />
-          <span>定时发送</span>
+          <Clock size={16} />
+          <span>{t("定时发送")}</span>
         </button>
         <button
           type="button"
@@ -204,7 +205,7 @@ export default function Composer({
           onClick={() => ask("send")}
         >
           <Send size={15} />
-          发送
+          {t("发送")}
         </button>
       </footer>
       {mode && (

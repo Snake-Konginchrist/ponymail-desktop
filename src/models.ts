@@ -1,10 +1,11 @@
-// 每个账户独立的收信代理。代理密码只作为保存命令的单独参数，不会出现在这里。
+// 每个账户独立的代理。收信始终使用，smtp 决定发信是否也使用。代理密码只作为保存命令的单独参数，不会出现在这里。
 export interface Proxy {
   enabled: boolean;
   kind: "http" | "socks5";
   host: string;
   port: number;
   user: string;
+  smtp: boolean;
 }
 // 与 Rust model.rs 的 camelCase 序列化保持一致，密码不进入账户列表或本地偏好。
 export interface Account {

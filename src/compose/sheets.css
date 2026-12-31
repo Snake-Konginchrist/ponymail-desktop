@@ -16,11 +16,10 @@
   padding: 4px 5px 4px 9px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--bg);
   font-size: 12px;
 }
 .compose-files li > svg {
-  color: var(--compose-blue);
+  color: var(--muted);
 }
 .compose-files span {
   overflow: hidden;
@@ -44,7 +43,7 @@
   justify-content: space-between;
   margin: 0 var(--compose-pad) 10px;
   gap: 8px;
-  background: color-mix(in srgb, var(--compose-red) 8%, transparent);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
   padding: 6px 10px;
   border-radius: 8px;
 }
@@ -54,14 +53,14 @@
 }
 .compose-window [role="alert"],
 .compose-sheet .compose-danger {
-  color: var(--compose-red);
+  color: var(--danger);
   overflow-wrap: anywhere;
   font-size: 13px;
 }
 .compose-sheet {
   width: 410px;
   padding: 22px;
-  background: var(--surface);
+  background: var(--up);
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -83,7 +82,6 @@
   margin: 0;
   border: 1px solid var(--line);
   border-radius: 9px;
-  background: var(--bg);
   font-size: 13px;
 }
 .compose-summary dt {
@@ -106,15 +104,14 @@
   min-width: 0;
   padding: 8px 10px;
   color: var(--ink);
-  background: var(--bg);
+  background: var(--field);
   border: 1px solid var(--line);
   border-radius: 8px;
   font-size: 14px;
 }
 .compose-input input:focus {
-  outline: none;
-  border-color: var(--compose-blue);
-  box-shadow: 0 0 0 3px var(--compose-faint);
+  border-color: var(--accent);
+  outline: 3px solid color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .compose-actions {
   display: flex;
@@ -128,8 +125,8 @@
   margin-right: auto;
 }
 .compose-sheet .compose-danger:enabled:hover {
-  color: var(--compose-red);
-  background: color-mix(in srgb, var(--compose-red) 10%, transparent);
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
 }
 @media (max-width: 390px) {
   .compose-sheet {

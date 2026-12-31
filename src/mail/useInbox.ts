@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import type { Account, Mail, Folder } from "../models";
+import { t } from "../i18n";
+import { errorText } from "../errors";
 
 // 每个邮箱独立维护分页和错误。一个账户断网时仍允许查看它的缓存以及其他账户的新邮件。
 type Page = { items: Mail[]; offset: number; more: boolean; error?: string };
@@ -34,7 +36,7 @@ export function useInbox(
         if (alive) setFolders(rows);
       },
       (e) => {
-        if (alive) setFolderError(String(e));
+        if (alive) setFolderError(errorText(e));
       },
     );
     return () => {
@@ -68,7 +70,10 @@ export function useInbox(
           items: local,
           offset: 0,
           more: false,
-          error: a.email + " · " + String(e),
+          error: t("{{email}}：{{error}}", {
+            email: a.email,
+            error: errorText(e),
+          }),
         });
       }
     }
@@ -104,7 +109,7 @@ export function useInbox(
             offset: page.offset + rows.length,
           };
         } catch (e) {
-          change = { ...page, error: String(e) };
+          change = { ...page, error: errorText(e) };
         }
         if (token === ticket.current)
           setPages((prev) => ({ ...prev, [key]: change }));
@@ -210,7 +215,7 @@ export function useInbox(
     more: list.some((p) => p.more),
     error: [folderError, ...list.map((p) => p.error)]
       .filter(Boolean)
-      .join(" · "),
+      .join(t("；")),
     mails: list.flatMap((p) => p.items).sort(recent),
   };
 }

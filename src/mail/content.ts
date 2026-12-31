@@ -1,4 +1,5 @@
 import DOMPurify from "dompurify";
+import type { Palette } from "../theme";
 
 // 远程邮件是非可信输入。仅保留静态排版和网页链接，禁止表单、脚本以及主窗口权限。
 const rules = {
@@ -60,8 +61,15 @@ function picture(value: string | null, inline: Record<string, string>) {
     : "";
 }
 
-/** inline 为空表示图片保持隐藏，此时生成的文档里没有任何图片地址。 */
-export function render(source: string, inline: Record<string, string> | null) {
+/**
+ * 净化时已去掉邮件自带的颜色，正文统一使用当前主题，深色下也不会出现看不清的文字。
+ * inline 为空表示图片保持隐藏，此时生成的文档里没有任何图片地址。
+ */
+export function render(
+  source: string,
+  inline: Record<string, string> | null,
+  { scheme, base, ink, link }: Palette,
+) {
   // DOMParser 生成的文档不会加载资源，处理期间也不会触发追踪图片。
   const doc = new DOMParser().parseFromString(
     DOMPurify.sanitize(source, rules),
@@ -92,7 +100,8 @@ export function render(source: string, inline: Record<string, string> | null) {
     html:
       `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; ${policy}style-src 'unsafe-inline'">` +
       '<meta name="referrer" content="no-referrer">' +
-      "<style>body{font:15px/1.8 sans-serif;overflow-wrap:anywhere;color:#20314a;margin:14px}table{max-width:100%}img{max-width:100%;height:auto}pre{white-space:pre-wrap}</style>" +
+      `<style>:root{color-scheme:${scheme};background:${base}}body{font:15px/1.85 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere;color:${ink};margin:0}a{color:${link}}` +
+      "table{max-width:100%}img{max-width:100%;height:auto}pre{white-space:pre-wrap}</style>" +
       doc.body.innerHTML,
   };
 }

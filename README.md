@@ -1,6 +1,6 @@
-<p align="center"><img src="public/pony.png" width="112" alt="PonyMail icon"></p>
+<p align="center"><img src="public/pony.png" width="112" alt="Pony Mail icon"></p>
 
-<h1 align="center">PonyMail Desktop</h1>
+<h1 align="center">Pony Mail Desktop</h1>
 
 <p align="center"><b>Give your Personal Agent every one of your inboxes.</b></p>
 
@@ -13,20 +13,20 @@
   <a href="docs/MCP.md"><img alt="MCP: read-only" src="https://img.shields.io/badge/MCP-read--only-2a9d72.svg"></a>
 </p>
 
-![PonyMail unified inbox, shown with sample mail](docs/images/inbox.png)
+![Pony Mail unified inbox, shown with sample mail](docs/images/inbox.png)
 
-Your Personal Agent could help with your mail, but it often can't reach it. School, work and personal mailboxes live in different places, and most have no ready-made connector. PonyMail is the bridge. Sign in to each mailbox here once, and your agent can read them all through [MCP](https://modelcontextprotocol.io), without opening a web page or even the app window.
+Your Personal Agent could help with your mail, but it often can't reach it. School, work and personal mailboxes live in different places, and most have no ready-made connector. Pony Mail is the bridge. Sign in to each mailbox here once, and your agent can read them all through [MCP](https://modelcontextprotocol.io), without opening a web page or even the app window.
 
 It is also a complete mail client, so you can read, write and organize mail yourself in one inbox.
 
-## Why PonyMail
+## Why Pony Mail
 
 - **Connect once, read everything.** Your agent can check unread mail across every mailbox, search them together, and read message text and attachment names. Every result says which mailbox it came from.
 - **Works where ready-made connectors don't.** Any mailbox that accepts an IMAP password or app password can be added, including university, company, QQ, NetEase 163/126/yeah.net and Aliyun mail.
 - **Safe to hand over.** Agents can only read. There is no tool for sending, deleting, moving or marking mail, and reading never changes the unread state.
 - **Always ready.** Reading runs in its own background service, which keeps going when you close the window and restarts itself after a crash.
-- **Not tied to one agent.** PonyMail uses the open MCP standard, so you can switch agents without signing in to your mailboxes again.
-- **No PonyMail server.** The app connects straight to your mail providers. Passwords stay in your system's secure storage (macOS Keychain, Windows Credential Manager or the Linux keyring), and mail is cached on your computer.
+- **Not tied to one agent.** Pony Mail uses the open MCP standard, so you can switch agents without signing in to your mailboxes again.
+- **No Pony Mail server.** The app connects straight to your mail providers. Passwords stay in your system's secure storage (macOS Keychain, Windows Credential Manager or the Linux keyring), and mail is cached on your computer.
 - **Careful with untrusted mail.** Messages render in a sandbox without scripts or forms. Images stay hidden until you ask for them, so senders can't quietly learn that you opened a message. Links open in your browser and show their real address on hover.
 - **Small, native core.** Built with Tauri and Rust, using the system web view instead of shipping a browser.
 
@@ -44,11 +44,11 @@ It is also a complete mail client, so you can read, write and organize mail your
 - Unified inbox plus per-account folders, search, stars, archive and trash
 - Bulk actions, unread and starred filters, keyboard shortcuts
 - New mail through IMAP IDLE, with polling when a server doesn't support it
-- A separate HTTP or SOCKS5 proxy for receiving mail, set per account
+- A separate HTTP or SOCKS5 proxy for each account, for both receiving and sending
 - Compose with attachments, signatures, an autosaved draft and scheduled sending
+- Built-in server settings for personal and business mail and for Chinese universities (985, 211 and newer research universities). Any other IMAP mailbox can be set up by hand
 - Light and dark themes, system notifications
-
-The interface is currently in Simplified Chinese.
+- Ten languages: English, Simplified and Traditional Chinese, Japanese, Korean, French, German, Spanish, Brazilian Portuguese and Russian
 
 ## Get started
 
@@ -56,35 +56,35 @@ The interface is currently in Simplified Chinese.
 
 Installers are published on the [Releases](https://github.com/Snake-Konginchrist/ponymail-desktop/releases) page.
 
-- **macOS:** download the `.dmg`, open it and drag PonyMail to Applications.
-- **Windows:** download and run the `.exe` installer.
+- **macOS:** download the `.dmg`, open it and drag Pony Mail to Applications.
+- **Windows:** download and run the `.exe` installer. You can choose the installer language and the install location.
 - **Linux:** use the `.deb` on Debian and Ubuntu, the `.rpm` on Fedora and similar systems, or the `.AppImage` elsewhere. Your desktop must provide a keyring service such as GNOME Keyring or KWallet.
 
 ### Add a mailbox
 
 1. Enter your address. Fill in the login name only if your provider uses a different one.
 2. Enter the password, app password or authorization code your provider allows for third-party clients.
-3. Enter the IMAP and SMTP servers. Implicit TLS and mandatory STARTTLS are supported. The fill-in button completes blank fields for domains it knows and never overwrites yours. You can also choose a provider from the list, which replaces the server fields; use this for Feishu, Alibaba and WeCom business mail.
-4. If you need a proxy, choose HTTP or SOCKS5 under “收信代理 · IMAP” (proxy for receiving mail) and enter its address and port. Each account has its own setting, and connects directly by default.
+3. Choose your provider from the personal, business or education list, or enter the IMAP and SMTP servers yourself under “Server and username”. When your address matches a known provider, a fill-in button appears; it completes blank fields and never overwrites yours. Implicit TLS and mandatory STARTTLS are supported.
+4. If you need a proxy, choose HTTP or SOCKS5 under “Proxy” and enter its address and port. Each account has its own setting, and connects directly by default.
 5. Select the verify button. The account is saved only after both servers accept the login. No test mail is sent.
 
 ## Connect your Personal Agent
 
-PonyMail is built to be the mailbox side of a Personal Agent. It is meant for assistants such as OpenAI Dots, Claude Duet, Gemini Agent, Grok Bot, Meta Muse, ByteDance Xiaodou (小豆), Alibaba Qwen Go! (千问Go!), Ant Group Lingguang (灵光), JD JoyAI, Tencent Xiaoyuan (小元), WeChat Xiaowei (小微) and Meituan Xiaomei (小美), as well as any other MCP client.
+Pony Mail is built to be the mailbox side of a Personal Agent. It is meant for assistants such as OpenAI Dots, Claude Duet, Gemini Agent, Grok Bot, Meta Muse, ByteDance Xiaodou (小豆), Alibaba Qwen Go! (千问Go!), Ant Group Lingguang (灵光), JD JoyAI, Tencent Xiaoyuan (小元), WeChat Xiaowei (小微) and Meituan Xiaomei (小美), as well as any other MCP client.
 
 The agent must be able to start a local stdio MCP server.
 
 Install the app, add your mailboxes, and enter this command once in your agent's MCP settings:
 
 ```sh
-/Applications/PonyMail.app/Contents/MacOS/ponymail-desktop mcp
+"/Applications/Pony Mail.app/Contents/MacOS/ponymail-desktop" mcp
 ```
 
-That is the macOS location. On Windows the default is `%LOCALAPPDATA%\PonyMail\ponymail-desktop.exe`, and the Linux deb and rpm install `/usr/bin/ponymail-desktop`. The arguments are the same.
+That is the macOS location. On Windows the default is `%LOCALAPPDATA%\Pony Mail\ponymail-desktop.exe`, and the Linux deb and rpm install `/usr/bin/ponymail-desktop`. The arguments are the same.
 
 Then ask things like "What's unread across all my mailboxes?" or "Find the message from the registrar last week."
 
-The background reading service starts by itself when your agent connects, so you rarely need to manage it. Closing the PonyMail window doesn't stop it. To stop it or track down a problem, use the short `ponymail` command:
+The background reading service starts by itself when your agent connects, so you rarely need to manage it. Closing the Pony Mail window doesn't stop it. To stop it or track down a problem, use the short `ponymail` command:
 
 ```sh
 ponymail service start
@@ -93,7 +93,7 @@ ponymail service stop
 ponymail mail check
 ```
 
-On macOS, install the short command first: open PonyMail and choose “安装 ponymail 命令…” (install the ponymail command) from the PonyMail menu at the top of the screen. The Windows installer and the Linux deb and rpm set it up for you.
+On macOS, install the short command first: open Pony Mail and choose “安装 ponymail 命令…” (install the ponymail command) from the Pony Mail menu at the top of the screen. The Windows installer and the Linux deb and rpm set it up for you.
 
 Mail your agent reads is handled under that agent's own privacy terms. The [MCP guide](docs/MCP.md) covers client configuration, the five tools and where credentials are kept.
 
@@ -101,7 +101,7 @@ Mail your agent reads is handled under that agent's own privacy terms. The [MCP 
 
 - **Sign-in:** OAuth is not supported yet, so providers that require it can't be added.
 - **Not available yet:** forward, reply all, quoting the original message, and marking a message read when you open it.
-- **Proxy:** it is used for receiving (IMAP) only. Sending still connects directly to the outgoing server, which must also be reachable directly when you add a mailbox.
+- **Proxy:** it covers both receiving and sending by default. Some proxies block outgoing mail ports; clear “Use this proxy for sending too” to connect to the outgoing server directly. Remote images in messages don't use this proxy.
 - **Sent mail:** whether a copy appears in the Sent folder depends on your provider.
 - **Local data:** cached mail, attachments and drafts are stored in your user data folder without extra encryption.
 - **Scheduled mail:** the app must be running. Anything that came due while it was closed is sent at the next launch.
@@ -137,7 +137,7 @@ React and TypeScript power the interface; Rust handles accounts, IMAP, SMTP, sto
 
 Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) lists the checks to run and how to report a security problem.
 
-PonyMail also has a separate [mobile app](https://github.com/Snake-Konginchrist/ponymail-mobile) for Android and iOS.
+Pony Mail also has a separate [mobile app](https://github.com/Snake-Konginchrist/ponymail-mobile) for Android and iOS.
 
 ## Contact
 
@@ -148,7 +148,11 @@ PonyMail also has a separate [mobile app](https://github.com/Snake-Konginchrist/
 
 ## Support the project
 
-PonyMail is free and open source. If it helps you, you can support its development on [Ko-fi](https://ko-fi.com/snakekongin) or [Buy Me a Coffee](https://buymeacoffee.com/snakekongin). A star also helps other people find it.
+Pony Mail is free and open source. If it helps you, you can support its development on [Ko-fi](https://ko-fi.com/snakekongin) or [Buy Me a Coffee](https://buymeacoffee.com/snakekongin). A star also helps other people find it.
+
+If you use WeChat, you can also scan this appreciation code:
+
+<img src="docs/images/wechat-reward.jpg" width="260" alt="WeChat appreciation code" />
 
 ## Star history
 
@@ -156,4 +160,4 @@ PonyMail is free and open source. If it helps you, you can support its developme
 
 ## License
 
-The source code is released under the [MIT License](LICENSE). PonyMail is an unofficial fan-made project and is not affiliated with or endorsed by the owners of My Little Pony. Characters, names and character-inspired artwork, including the app icon, are not covered by the MIT License.
+The source code is released under the [MIT License](LICENSE). Pony Mail is an unofficial fan-made project and is not affiliated with or endorsed by the owners of My Little Pony. Characters, names and character-inspired artwork, including the app icon, are not covered by the MIT License.

@@ -9,6 +9,7 @@ fn proxy(kind: ProxyKind, port: u16, user: &str) -> Proxy {
         host: "127.0.0.1".into(),
         port,
         user: user.into(),
+        smtp: true,
     }
 }
 
@@ -114,4 +115,18 @@ fn invalid_settings_never_reach_the_network() {
         bad.host = host.into();
         assert!(check(&bad).is_err());
     }
+}
+
+#[test]
+fn relay_forwards_both_ways_and_closes_together() {
+    let (port, server) = fake(vec![(5, b"hello")]);
+    let tunnel = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    let mut local = TcpStream::connect(("127.0.0.1", relay(tunnel).unwrap())).unwrap();
+    local.set_read_timeout(Some(WAIT)).unwrap();
+    local.write_all(b"EHLO.").unwrap();
+    let mut reply = Vec::new();
+    // 服务器断开后本机一侧也必须结束，不能一直等待。
+    local.read_to_end(&mut reply).unwrap();
+    assert_eq!(reply, b"hello");
+    assert_eq!(server.join().unwrap(), b"EHLO.");
 }

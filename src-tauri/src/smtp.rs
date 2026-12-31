@@ -12,16 +12,24 @@ use std::{net::IpAddr, time::Duration};
 use lettre::{
     SmtpTransport, Transport,
     message::Mailbox,
-    transport::smtp::{Error, SmtpTransportBuilder, authentication::Credentials},
+    transport::smtp::{
+        Error,
+        authentication::Credentials,
+        client::{Tls, TlsParameters},
+    },
 };
 
-use crate::model::{Account, Draft};
+use crate::{
+    model::{Account, Draft},
+    proxy,
+    secret::Secret,
+};
 
 /// 只验证服务器连接、加密协商和账户认证，不进入邮件投递流程。
-pub fn verify(a: &Account, password: &str) -> Result<(), String> {
-    let (_, builder) = prepare(a, password)?;
+pub fn verify(a: &Account, secret: &Secret) -> Result<(), String> {
+    let (_, credentials, host) = prepare(a, &secret.password)?;
     // lettre 在取得连接时完成 AUTH，随后发送 NOOP。连接失效也可能返回 Ok(false)。
-    match builder.build().test_connection() {
+    match connect(a, secret, credentials, host)?.test_connection() {
         Ok(true) => Ok(()),
         Ok(false) => Err("SMTP 服务器未通过连接检查，请检查服务状态".into()),
         Err(error) => Err(smtp_error(error)),
@@ -34,44 +42,59 @@ pub fn validate(a: &Account, draft: &Draft) -> Result<(), String> {
 }
 
 /// 成功表示 SMTP 服务器已受理邮件，不代表对方已经收到或阅读。
-pub fn send(a: &Account, password: &str, draft: &Draft) -> Result<(), String> {
+pub fn send(a: &Account, secret: &Secret, draft: &Draft) -> Result<(), String> {
     if a.id.trim().is_empty() || a.id != draft.account_id {
         return Err("草稿与发件账户不匹配，请重新选择发件账户".into());
     }
-    let (sender, builder) = prepare(a, password)?;
+    let (sender, credentials, host) = prepare(a, &secret.password)?;
     let message = mime::compose(sender, draft)?;
 
     // 先完成整封邮件的本地校验和编码，再允许建立连接。网络中断时无法确定
     // 服务端是否已接收 DATA，不自动重试，避免把同一封邮件投递两次。
-    builder
-        .build()
+    connect(a, secret, credentials, host)?
         .send(&message)
         .map(|_| ())
         .map_err(smtp_error)
 }
 
-/// 验证和发信共用连接配置。SMTP 登录名可能是工号或域账户，不能用发件地址代替。
-fn prepare(a: &Account, password: &str) -> Result<(Mailbox, SmtpTransportBuilder), String> {
+/// 只做本地校验，不打开网络连接。SMTP 登录名可能是工号或域账户，不能用发件地址代替。
+fn prepare<'a>(a: &'a Account, password: &str) -> Result<(Mailbox, Credentials, &'a str), String> {
     let (sender, credentials) = identity(a, password)?;
     let host = smtp_host(&a.smtp_host)?;
     if a.smtp_port == 0 {
         return Err("SMTP 端口必须在 1 到 65535 之间".into());
     }
+    Ok((sender, credentials, host))
+}
 
+/// 验证和发信共用。启用代理时在这里打通代理，直连则等到实际发送时才连接。
+fn connect(
+    a: &Account,
+    secret: &Secret,
+    credentials: Credentials,
+    host: &str,
+) -> Result<SmtpTransport, String> {
     // 加密方式由账户显式指定，不能根据端口猜测。STARTTLS 必须升级成功，
     // 两个分支都保留默认的证书和主机名验证，禁止降级到明文认证。
-    let builder = if a.smtp_tls {
-        SmtpTransport::relay(host)
+    let parameters = TlsParameters::new(host.into()).map_err(smtp_error)?;
+    let tls = if a.smtp_tls {
+        Tls::Wrapper(parameters)
     } else {
-        SmtpTransport::starttls_relay(host)
-    }
-    .map_err(smtp_error)?;
-
-    let builder = builder
-        .port(a.smtp_port)
+        Tls::Required(parameters)
+    };
+    let (address, port) = if a.proxy.enabled && a.proxy.smtp {
+        let tunnel = proxy::open(&a.proxy, &secret.proxy, host, a.smtp_port)?;
+        ("127.0.0.1", proxy::relay(tunnel)?)
+    } else {
+        (host, a.smtp_port)
+    };
+    // 方法名提示它默认不加密，下面立即设置了强制加密。证书始终按邮箱服务器的域名校验。
+    Ok(SmtpTransport::builder_dangerous(address)
+        .port(port)
+        .tls(tls)
         .credentials(credentials)
-        .timeout(Some(Duration::from_secs(30)));
-    Ok((sender, builder))
+        .timeout(Some(Duration::from_secs(30)))
+        .build())
 }
 
 /// 登录名已由账户层归一化，此处不回退到邮箱。密码两端的空格也可能有意义。

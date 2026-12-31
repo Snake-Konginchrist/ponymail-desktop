@@ -4,7 +4,7 @@ English | [简体中文](MCP_zh.md)
 
 ## What it's for
 
-Most university, company and Chinese personal mailboxes have no ready-made agent connector. PonyMail Desktop can already sign in to all of them at once. This command hands its reading features to your Personal Agent, so the agent can check unread mail across mailboxes, search them together, and read message text and attachment names without opening a web page or the app window.
+Most university, company and Chinese personal mailboxes have no ready-made agent connector. Pony Mail Desktop can already sign in to all of them at once. This command hands its reading features to your Personal Agent, so the agent can check unread mail across mailboxes, search them together, and read message text and attachment names without opening a web page or the app window.
 
 It is read-only. It cannot send, delete, move or mark mail, and reading a message does not change its unread state.
 
@@ -12,12 +12,12 @@ Your agent must be able to start a local MCP server over standard input and outp
 
 ## Install and start
 
-Download an installer from the [Releases](https://github.com/Snake-Konginchrist/ponymail-desktop/releases) page, install PonyMail, then open it and add your mailboxes. The app, the MCP command, the background service and the command-line tool are all one program, found here:
+Download an installer from the [Releases](https://github.com/Snake-Konginchrist/ponymail-desktop/releases) page, install Pony Mail, then open it and add your mailboxes. The app, the MCP command, the background service and the command-line tool are all one program, found here:
 
 | Installation | Program location |
 | --- | --- |
-| macOS installer | `/Applications/PonyMail.app/Contents/MacOS/ponymail-desktop` |
-| Windows installer (default location) | `%LOCALAPPDATA%\PonyMail\ponymail-desktop.exe` |
+| macOS installer | `/Applications/Pony Mail.app/Contents/MacOS/ponymail-desktop` |
+| Windows installer (default location) | `%LOCALAPPDATA%\Pony Mail\ponymail-desktop.exe` |
 | Linux deb or rpm | `/usr/bin/ponymail-desktop` |
 | Linux AppImage | The downloaded `.AppImage` file itself, after you make it executable |
 | Built from source, macOS and Linux | `./src-tauri/target/release/ponymail-desktop` (run from the project root) |
@@ -26,7 +26,7 @@ Download an installer from the [Releases](https://github.com/Snake-Konginchrist/
 MCP clients use the command below, shown here for the macOS installer. For any other setup, change the program location and keep the same arguments:
 
 ```sh
-/Applications/PonyMail.app/Contents/MacOS/ponymail-desktop mcp
+"/Applications/Pony Mail.app/Contents/MacOS/ponymail-desktop" mcp
 ```
 
 You enter it in the MCP settings once. It uses the full path because some agents can't find the short command.
@@ -39,7 +39,7 @@ Many MCP clients accept a configuration like this one; check your client's docum
 {
   "mcpServers": {
     "ponymail": {
-      "command": "/Applications/PonyMail.app/Contents/MacOS/ponymail-desktop",
+      "command": "/Applications/Pony Mail.app/Contents/MacOS/ponymail-desktop",
       "args": ["mcp"]
     }
   }
@@ -50,7 +50,7 @@ Many MCP clients accept a configuration like this one; check your client's docum
 
 When you run commands yourself, use `ponymail` instead of the full path.
 
-- **macOS:** open PonyMail and choose “安装 ponymail 命令…” (install the ponymail command) from the PonyMail menu at the top of the screen. It creates a link in `/usr/local/bin`, and macOS asks for an administrator password if that folder isn't writable. It never overwrites another program there.
+- **macOS:** open Pony Mail and choose “安装 ponymail 命令…” (install the ponymail command) from the Pony Mail menu at the top of the screen. It creates a link in `/usr/local/bin`, and macOS asks for an administrator password if that folder isn't writable. It never overwrites another program there.
 - **Windows:** the `.exe` installer sets it up, and uninstalling removes it.
 - **Linux:** the deb and rpm set it up, and uninstalling removes it. The AppImage doesn't install a short command; run the file itself with the same arguments.
 - **Built from source:** use the program location in the table above.
@@ -61,7 +61,7 @@ Open a new terminal window after installing it. On macOS, run `sudo rm /usr/loca
 
 The service starts by itself when an agent connects, so you rarely need to manage it.
 
-It is a separate process. It needs no graphical interface and doesn't belong to the window, terminal or agent that started it. It keeps running after you close the PonyMail window, and only the stop command shuts it down.
+It is a separate process. It needs no graphical interface and doesn't belong to the window, terminal or agent that started it. It keeps running after you close the Pony Mail window, and only the stop command shuts it down.
 
 Start it:
 
@@ -81,7 +81,7 @@ Check it. The exit code is 3 when the service isn't running:
 ponymail service status
 ```
 
-- **Confirm it is still running:** close the PonyMail window, then run `service status`. It reports that the service is running and shows its process ID. The command connects to the service rather than only looking for a process.
+- **Confirm it is still running:** close the Pony Mail window, then run `service status`. It reports that the service is running and shows its process ID. The command connects to the service rather than only looking for a process.
 - **After you stop it:** the service doesn't start by itself again. The MCP command asks you to run `service start` first.
 - **After a crash:** a supervisor process records the reason and restarts the service, waiting 1 second at first and doubling up to 16 seconds. After 5 failed restarts in a row it gives up, and `service status` and the MCP command report the error and the log location. The count resets once the service has run for a minute.
 - **If the service is interrupted:** open MCP connections end with an error, and the MCP client has to reconnect.
@@ -118,7 +118,7 @@ The command-line tool cannot send, delete, move or mark mail. Its messages are i
 
 MCP and the command line use the mailboxes already saved in the desktop app. There is no second account system, no `accounts.json` and no password environment variable.
 
-1. Open PonyMail and add each mailbox in the settings. A mailbox is saved only after both IMAP and SMTP accept the login.
+1. Open Pony Mail and add each mailbox in the settings. A mailbox is saved only after both IMAP and SMTP accept the login.
 2. Start the MCP command or the service. Mailboxes you add or remove later take effect on the next call.
 
 | Item | Location |
@@ -143,11 +143,11 @@ Any mailbox that accepts an IMAP password or authorization code can be added. Th
 | NetEase 163 / 126 / yeah.net | `imap.163.com` / `imap.126.com` / `imap.yeah.net` | Client authorization code |
 | Aliyun personal mail | `imap.aliyun.com` | Mailbox password, or the app password the provider requires |
 
-ShanghaiTech, QQ, 163, 126, yeah.net and Aliyun personal addresses are recognized automatically: select “补全空白项” (fill in the blanks). Feishu, Alibaba and WeCom business mailboxes use each company's own domain, so pick the provider from “选择服务商” (choose a provider). Enter any other server by hand. The provider list is kept in `src/settings/providers.json`.
+ShanghaiTech, QQ, 163, 126, yeah.net and Aliyun personal addresses are recognized automatically: select “Fill blanks”. Feishu, Alibaba and WeCom business mailboxes use each company's own domain, so pick the provider from “Email provider”. Enter any other server by hand. Many Chinese universities are recognized by address as well. The provider lists are kept in the `config/providers` folder.
 
-### Proxy for receiving mail
+### Proxy
 
-Each mailbox can have its own proxy. Without one, PonyMail connects directly. Open an account in PonyMail's settings and choose a type under “收信代理 · IMAP” (proxy for receiving mail):
+Each mailbox can have its own proxy. Without one, Pony Mail connects directly. Open an account in Pony Mail's settings and choose a type under “Proxy”:
 
 | Field | Meaning |
 | --- | --- |
@@ -155,12 +155,12 @@ Each mailbox can have its own proxy. Without one, PonyMail connects directly. Op
 | Proxy address and port | For example `127.0.0.1` and `1080`, without a protocol |
 | User name and password | Optional, for proxies that require sign-in |
 
-- Before saving, PonyMail signs in to the incoming server through the proxy, and saves nothing if that fails. You don't need to enter the mailbox password again to change only the proxy.
+- Before saving, Pony Mail signs in to the incoming and outgoing servers with these settings, and saves nothing if that fails. You don't need to enter the mailbox password again to change only the proxy.
 - Proxy settings are stored with the account in the same database. The proxy password is kept separately in the system credential store, under the `account_id` followed by `:proxy`, and never appears in the database, logs or results. Enter it again after you change the proxy's address, port, type or user name.
 - The app, the background service, MCP and the command line all read these settings, and a change applies to the next read.
-- If the proxy is unavailable you get an error. PonyMail never falls back to a direct connection.
+- If the proxy is unavailable you get an error. Pony Mail never falls back to a direct connection.
 - Encryption runs between your computer and the mail server, so the proxy can't see your mailbox password or messages. The proxy resolves the mail server's name. An HTTP proxy receives its own user name and password unencrypted, so use one only on a network you trust.
-- The proxy is used for receiving only. Sending still connects directly to the outgoing server.
+- Sending from the app also uses the proxy by default. Clear “Use this proxy for sending too” to connect directly instead. MCP and the command line can't send mail, so this option doesn't affect them.
 
 NetEase requires clients to identify themselves. The app, the MCP command and the command-line tool all send IMAP ID after login and before opening any folder. If a server rejects it, a warning goes to standard error and the service log. If opening a folder then fails, the error says that Unsafe Login is a possible cause.
 

@@ -67,11 +67,13 @@ pub async fn save_account(
         };
         if !password.is_empty() {
             imap_client::verify(&account, &secret)?;
-            smtp::verify(&account, &password)?;
+            smtp::verify(&account, &secret)?;
         } else if route_changed(before, &account.proxy) || !secret.proxy.is_empty() {
             // 只改代理时沿用已保存的邮箱密码。加密在本机与邮箱服务器之间完成，代理拿不到它。
             let password = crate::db::password(&account.id)?;
-            imap_client::verify(&account, &Secret { password, ..secret })?;
+            let secret = Secret { password, ..secret };
+            imap_client::verify(&account, &secret)?;
+            smtp::verify(&account, &secret)?;
         }
         let tx = db.transaction().map_err(db_error)?;
         if !adding && changed {

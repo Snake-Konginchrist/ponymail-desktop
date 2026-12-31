@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Draft } from "../models";
 import { checkTime, localMinute } from "./delivery";
 import Dialog from "./Dialog";
+import { t } from "../i18n";
 
 export type Mode = "send" | "schedule" | "close";
 interface Props {
@@ -31,69 +32,69 @@ export default function Confirmation({
   // 关闭和丢弃分开，Esc 或默认焦点上的回车都只回到写信窗口。
   if (mode === "close") {
     return (
-      <Dialog title="关闭写信窗口" onCancel={cancel}>
-        <h3>关闭写信窗口？</h3>
-        <p>保留草稿，下次可以继续编辑。丢弃后将无法恢复。</p>
+      <Dialog title={t("关闭写信窗口")} onCancel={cancel}>
+        <h3>{t("关闭写信窗口？")}</h3>
+        <p>{t("保留草稿，下次可以继续编辑。丢弃后将无法恢复。")}</p>
         <div className="compose-actions">
           <button disabled={busy} onClick={cancel}>
-            继续编辑
+            {t("继续编辑")}
           </button>
           <button
             className="compose-danger"
             disabled={busy}
             onClick={() => onConfirm(null, true)}
           >
-            丢弃
+            {t("丢弃")}
           </button>
           <button
             className="compose-primary"
             disabled={busy}
             onClick={() => onConfirm(null)}
           >
-            保存并关闭
+            {t("保存并关闭")}
           </button>
         </div>
       </Dialog>
     );
   }
 
-  const title = timed ? "定时发送" : "确认发送";
+  const title = timed ? t("定时发送") : t("确认发送");
   return (
     <Dialog title={title} onCancel={cancel}>
       <h3>{title}</h3>
       <dl className="compose-summary">
-        <dt>发件人</dt>
+        <dt>{t("发件人")}</dt>
         <dd>{email}</dd>
         {draft.to && (
           <>
-            <dt>收件人</dt>
+            <dt>{t("收件人")}</dt>
             <dd>{draft.to}</dd>
           </>
         )}
         {draft.cc && (
           <>
-            <dt>抄送</dt>
+            <dt>{t("抄送")}</dt>
             <dd>{draft.cc}</dd>
           </>
         )}
         {draft.bcc && (
           <>
-            <dt>密送</dt>
+            <dt>{t("密送")}</dt>
             <dd>{draft.bcc}</dd>
           </>
         )}
-        <dt>主题</dt>
-        <dd>{draft.subject.trim() || "（无主题）"}</dd>
+        <dt>{t("主题")}</dt>
+        <dd>{draft.subject.trim() || t("（无主题）")}</dd>
         {draft.files.length > 0 && (
           <>
-            <dt>附件</dt>
-            <dd>{draft.files.length} 个</dd>
+            <dt>{t("附件")}</dt>
+            <dd>{t("{{count}} 个", { count: draft.files.length })}</dd>
           </>
         )}
       </dl>
       {timed && (
         <label className="compose-input">
-          发送时间（本地时间）
+          {t("发送时间（本地时间）")}
           <input
             type="datetime-local"
             disabled={busy}
@@ -109,7 +110,7 @@ export default function Confirmation({
       {error && <p role="alert">{error}</p>}
       <div className="compose-actions">
         <button disabled={busy} onClick={cancel}>
-          返回编辑
+          {t("返回编辑")}
         </button>
         <button
           disabled={busy}
@@ -119,14 +120,14 @@ export default function Confirmation({
             try {
               checkTime(when);
               if (when !== null && localMinute(when) !== time)
-                throw new Error("所选本地时间不存在，请重新选择。");
+                throw new Error(t("所选本地时间不存在，请重新选择。"));
               onConfirm(when);
             } catch (cause) {
-              setError(String((cause as Error).message));
+              setError(t(String((cause as Error).message)));
             }
           }}
         >
-          {busy ? "正在处理…" : timed ? "确认定时发送" : "立即发送"}
+          {busy ? t("正在处理…") : timed ? t("确认定时发送") : t("立即发送")}
         </button>
       </div>
     </Dialog>

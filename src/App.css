@@ -1,41 +1,15 @@
 :root {
-  --surface: #fff;
-  --ink: #172941;
-  --line: #dce3ee;
-  --bg: #f5f8fc;
-  --soft: #e4efff;
-  --accent: #1466ea;
-  --muted: #62738b;
   font:
-    14px/1.5 "SF Pro Text",
+    13px/1.5 -apple-system,
+    "SF Pro Text",
+    "Segoe UI",
     "PingFang SC",
     "Microsoft YaHei",
+    "Noto Sans CJK SC",
     sans-serif;
-  background: var(--surface);
+  background: var(--base);
   color: var(--ink);
   accent-color: var(--accent);
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --surface: #19212e;
-  --bg: #111925;
-  --line: #334358;
-  --soft: #23385a;
-  --ink: #eaf1ff;
-  --muted: #a4b4ce;
-  --accent: #347dfa;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --surface: #19212e;
-    --bg: #111925;
-    --line: #334358;
-    --soft: #23385a;
-    --ink: #eaf1ff;
-    --muted: #a4b4ce;
-    --accent: #347dfa;
-  }
 }
 * {
   box-sizing: border-box;
@@ -58,7 +32,7 @@ button {
   align-items: center;
   gap: 8px;
   border: none;
-  border-radius: 8px;
+  border-radius: 7px;
   background: transparent;
   cursor: pointer;
   padding: 8px 10px;
@@ -68,7 +42,7 @@ button:disabled {
   cursor: default;
 }
 button:enabled:hover {
-  background: var(--soft);
+  background: var(--hover);
 }
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -76,61 +50,116 @@ button:enabled:hover {
 input[type="checkbox"] {
   cursor: pointer;
 }
+/* 只给读屏软件的文字。 */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tile {
+  --size: 20px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--tile) var(--tile-mix), var(--base));
+  color: var(--ink);
+  font-size: calc(var(--size) * 0.58);
+  font-weight: 700;
+  line-height: 1;
+}
+.tile.large {
+  --size: 24px;
+}
 .empty {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   justify-content: center;
   align-items: center;
   text-align: center;
   height: 100%;
   color: var(--muted);
 }
-.empty svg {
-  color: var(--muted);
-  opacity: 0.6;
+.empty img {
+  width: 84px;
+  border-radius: 20px;
 }
 .toast {
   position: fixed;
   bottom: 32px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--ink);
-  color: var(--surface);
-  padding: 12px 24px;
+  background: var(--up);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  padding: 11px 22px;
   border-radius: 10px;
-  box-shadow: 0 10px 20px #12274122;
+  box-shadow: var(--shadow);
 }
 .queue,
 .ask {
-  background: var(--surface);
+  background: var(--up);
   color: var(--ink);
   width: 435px;
   border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 24px;
-  box-shadow: 0 16px 50px #09224222;
+  border-radius: 14px;
+  padding: 22px 24px;
+  box-shadow: var(--shadow);
+}
+.ask[open] {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+}
+.ask p {
+  grid-column: 1 / -1;
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+.ask button {
+  grid-column: 2;
+  padding: 7px 16px;
+  border: 1px solid var(--edge);
+}
+.ask button:last-child {
+  grid-column: 3;
+  border-color: transparent;
+  background: var(--danger-fill);
+  color: #fff;
+  font-weight: 600;
 }
 dialog::backdrop {
-  background: #13213350;
-}
-.ask button:last-child,
-.queue section button {
-  color: #dc4646;
+  background: var(--veil);
 }
 .queue header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 18px;
+  font-size: 16px;
+}
+.queue header button {
+  color: var(--muted);
 }
 .queue section {
   border-top: 1px solid var(--line);
   padding-top: 14px;
   overflow-wrap: anywhere;
 }
+.queue section button {
+  color: var(--danger);
+  padding-inline: 0;
+}
 .queue p {
   color: var(--muted);
+}
+.queue [role="alert"] {
+  color: var(--danger);
 }
 @media (prefers-reduced-motion: reduce) {
   * {

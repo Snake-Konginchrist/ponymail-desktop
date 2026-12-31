@@ -1,17 +1,20 @@
 import { useState, useEffect } from "react";
-import { MailOpen } from "lucide-react";
 import MailList from "./MailList";
-import Sidebar from "./Sidebar";
+import Sidebar, { folderName } from "./Sidebar";
 import { useMonitor } from "./useMonitor";
 import type { Account, Draft, Mail } from "../models";
+import type { Target } from "../settings/page";
 import { useInbox } from "./useInbox";
 import Actions from "./Actions";
 import Reader, { Blank } from "./Reader";
+import "./sidebar.css";
 import "./workspace.css";
 import "./reader.css";
+import { t } from "../i18n";
+import { errorText } from "../errors";
 interface Props {
   accounts: Account[];
-  settings: () => void;
+  settings: (target: Target) => void;
   compose: (reply?: Draft) => void;
   pending: boolean;
   queue: () => void;
@@ -33,6 +36,7 @@ export default function Workspace({
   const [q, search] = useState("");
   const [filter, setFilter] = useState("全部");
   const [checked, check] = useState<number[]>([]);
+  const [selecting, setSelecting] = useState(false);
   const [active, select] = useState<number>();
   const [acting, setActing] = useState(false);
   const box = useInbox(accounts, id, folder, q.trim());
@@ -43,19 +47,26 @@ export default function Workspace({
   const selection = visible.filter((m) => checked.includes(m.id));
   const items = selection.length ? selection : current ? [current] : [];
   const account = accounts.find((a) => a.id === id);
-  const title =
-    folder === inbox
-      ? account
-        ? "收件箱"
-        : "统一收件箱"
-      : box.folders.find((f) => f.path === folder)?.name || folder;
+  const shown = box.folders.find((f) => f.path === folder);
+  const title = !account
+    ? t("统一收件箱")
+    : folder === inbox
+      ? t("收件箱")
+      : shown
+        ? folderName(shown)
+        : folder;
   function navigate(account: string, path = inbox) {
     setId(account);
     setFolder(path);
     search("");
     setFilter("全部");
-    check([]);
     select(undefined);
+    choose(false);
+  }
+  // 退出多选时清空勾选，否则看不见的选择仍会被归档或删除。
+  function choose(value: boolean) {
+    setSelecting(value);
+    if (!value) check([]);
   }
   useEffect(() => {
     if (id && !accounts.some((a) => a.id === id)) navigate("");
@@ -77,9 +88,9 @@ export default function Workspace({
         action,
         target,
       );
-      check([]);
+      choose(false);
     } catch (e) {
-      message(String(e));
+      message(errorText(e));
     } finally {
       setActing(false);
     }
@@ -97,10 +108,11 @@ export default function Workspace({
       e.target instanceof HTMLInputElement
     )
       return;
-    if (e.key === "Escape") check([]);
+    if (e.key === "Escape") choose(false);
     if (e.metaKey || e.ctrlKey) {
       if (e.key === "a") {
         e.preventDefault();
+        setSelecting(true);
         check(visible.map((m) => m.id));
       }
       if (e.key === "n") {
@@ -125,6 +137,14 @@ export default function Workspace({
       }
     }
   }
+  const actions = (
+    <Actions
+      items={items}
+      folders={box.folders}
+      act={act}
+      busy={acting || box.busy}
+    />
+  );
   return (
     <main className="workspace" tabIndex={-1} autoFocus onKeyDown={shortcut}>
       <Sidebar
@@ -137,6 +157,9 @@ export default function Workspace({
           box,
           accounts,
           title,
+          subtitle:
+            account?.email ?? t("{{count}} 个邮箱", { count: accounts.length }),
+          unified: !account,
           acting,
           visible,
           q,
@@ -145,26 +168,31 @@ export default function Workspace({
           setFilter,
           checked,
           check,
+          selecting,
+          setSelecting: choose,
           active,
           select,
           toggle,
         }}
       />
-      <section className="reading">
-        {items.length > 0 && (
-          <Actions
-            items={items}
-            folders={box.folders}
-            act={act}
-            busy={acting || box.busy}
-          />
-        )}
+      <section className="reading" aria-label={t("阅读区")}>
         {selection.length ? (
-          <Blank label={"已选中 " + selection.length + " 封邮件"} />
+          <>
+            <header className="tools">
+              <strong>
+                {t("已选 {{count}} 封", { count: selection.length })}
+              </strong>
+              {actions}
+            </header>
+            <Blank
+              label={t("已选中 {{count}} 封邮件", { count: selection.length })}
+            />
+          </>
         ) : current ? (
           <Reader
             key={current.id}
             mail={current}
+            actions={actions}
             reply={(d) =>
               compose({
                 accountId: current.accountId,
@@ -183,8 +211,8 @@ export default function Workspace({
           />
         ) : (
           <div className="empty">
-            <MailOpen size={44} strokeWidth={1.2} />
-            选择一封邮件阅读
+            <img src="/pony.png" alt="" />
+            {t("选择一封邮件阅读")}
           </div>
         )}
       </section>

@@ -16,8 +16,8 @@ Personal Agent 需要支持在本机启动标准输入输出（stdio）类型的
 
 | 安装方式 | 程序位置 |
 | --- | --- |
-| macOS 安装包 | `/Applications/PonyMail.app/Contents/MacOS/ponymail-desktop` |
-| Windows 安装包（默认位置） | `%LOCALAPPDATA%\PonyMail\ponymail-desktop.exe` |
+| macOS 安装包 | `/Applications/Pony Mail.app/Contents/MacOS/ponymail-desktop` |
+| Windows 安装包（默认位置） | `%LOCALAPPDATA%\Pony Mail\ponymail-desktop.exe` |
 | Linux deb 或 rpm | `/usr/bin/ponymail-desktop` |
 | Linux AppImage | 下载的 `.AppImage` 文件本身，需要先允许它执行 |
 | 从源码构建，macOS 和 Linux | `./src-tauri/target/release/ponymail-desktop`（工作目录为项目根目录） |
@@ -26,7 +26,7 @@ Personal Agent 需要支持在本机启动标准输入输出（stdio）类型的
 MCP 客户端使用的启动命令如下，这里以 macOS 安装包为例。其他情况替换程序位置，参数相同：
 
 ```sh
-/Applications/PonyMail.app/Contents/MacOS/ponymail-desktop mcp
+"/Applications/Pony Mail.app/Contents/MacOS/ponymail-desktop" mcp
 ```
 
 MCP 设置只需填一次。这里使用完整路径，因为有些 Agent 找不到短命令。
@@ -39,7 +39,7 @@ MCP 设置只需填一次。这里使用完整路径，因为有些 Agent 找不
 {
   "mcpServers": {
     "ponymail": {
-      "command": "/Applications/PonyMail.app/Contents/MacOS/ponymail-desktop",
+      "command": "/Applications/Pony Mail.app/Contents/MacOS/ponymail-desktop",
       "args": ["mcp"]
     }
   }
@@ -50,7 +50,7 @@ MCP 设置只需填一次。这里使用完整路径，因为有些 Agent 找不
 
 手动运行命令时用 `ponymail`，不必输入完整路径。
 
-- **macOS：** 打开小马邮箱，在屏幕顶部的 PonyMail 菜单中选择“安装 ponymail 命令…”。它在 `/usr/local/bin` 创建一个链接，没有写入权限时由系统询问管理员密码。如果该位置已有其他程序，不会覆盖。
+- **macOS：** 打开小马邮箱，在屏幕顶部的 Pony Mail 菜单中选择“安装 ponymail 命令…”。它在 `/usr/local/bin` 创建一个链接，没有写入权限时由系统询问管理员密码。如果该位置已有其他程序，不会覆盖。
 - **Windows：** `.exe` 安装程序会自动装好，卸载时一并删除。
 - **Linux：** deb 和 rpm 会自动装好，卸载时一并删除。AppImage 不安装短命令，直接运行该文件并加上参数。
 - **从源码构建：** 使用上表中的程序位置。
@@ -143,11 +143,11 @@ ponymail mail check
 | 网易 163 / 126 / yeah.net | `imap.163.com` / `imap.126.com` / `imap.yeah.net` | 客户端授权码 |
 | 阿里云个人邮箱 | `imap.aliyun.com` | 邮箱密码或服务商要求的专用密码 |
 
-上海科技大学、QQ、163、126、yeah.net 和阿里云个人邮箱可以按地址自动识别，点“补全空白项”即可。飞书、阿里和企业微信的企业邮箱使用各公司自己的域名，请在“选择服务商”里选择。其他邮箱手动填写。服务商列表保存在 `src/settings/providers.json`。
+上海科技大学、QQ、163、126、yeah.net 和阿里云个人邮箱可以按地址自动识别，点“补全空白项”即可。飞书、阿里和企业微信的企业邮箱使用各公司自己的域名，请在“邮箱服务商”里选择。其他邮箱手动填写。许多中国高校的邮箱也能按地址识别。服务商名单保存在 `config/providers` 文件夹。
 
-### 收信代理
+### 代理
 
-每个邮箱可以单独设置代理，默认直接连接。在小马邮箱的设置里点开一个账户，在“收信代理 · IMAP”中选择类型：
+每个邮箱可以单独设置代理，默认直接连接。在小马邮箱的设置里点开一个账户，在“代理”中选择类型：
 
 | 项目 | 说明 |
 | --- | --- |
@@ -155,12 +155,12 @@ ponymail mail check
 | 代理地址和端口 | 例如 `127.0.0.1` 和 `1080`，地址不包含协议 |
 | 用户名和密码 | 选填，代理要求登录时填写 |
 
-- 保存前会经代理实际登录一次收件服务器，失败时不保存。只改代理不需要重新输入邮箱密码。
+- 保存前会按这份设置实际登录一次收件和发件服务器，失败时不保存。只改代理不需要重新输入邮箱密码。
 - 代理设置随账户配置保存在同一个数据库。代理密码单独保存在系统凭据中，账户名为 `account_id` 加 `:proxy`，不写入数据库、日志和返回结果。修改代理地址、端口、类型或用户名后，需要重新输入代理密码。
 - 界面、后台服务、MCP 和命令行都从这里读取同一份设置，修改后下一次读取立即生效。
 - 代理不可用时会报错，不会改为直接连接。
 - 加密在本机和邮箱服务器之间完成，代理看不到邮箱密码和邮件内容。邮箱服务器的域名由代理解析。HTTP 代理的用户名和密码以明文发送给代理，请只在可信网络中使用。
-- 代理只用于收信。发信仍直接连接发件服务器。
+- 界面里的发信默认也使用这个代理，可以取消勾选“发信也使用这个代理”改为直接连接。MCP 和命令行不能发信，不受这个选项影响。
 
 网易邮箱要求客户端表明身份。应用在登录后、打开任何文件夹之前发送 IMAP ID，界面、MCP 和命令行都会执行。服务器拒绝时，标准错误和服务日志会给出警告；如果之后打开文件夹失败，错误信息会注明可能是 Unsafe Login。
 

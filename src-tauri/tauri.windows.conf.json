@@ -3,7 +3,21 @@
   "bundle": {
     "windows": {
       "nsis": {
-        "installerHooks": "./windows/hooks.nsh"
+        "installerHooks": "./windows/hooks.nsh",
+        "languages": [
+          "SimpChinese",
+          "TradChinese",
+          "English",
+          "Japanese",
+          "Korean",
+          "French",
+          "German",
+          "Spanish",
+          "PortugueseBR",
+          "Russian"
+        ],
+        "displayLanguageSelector": true,
+        "installMode": "currentUser"
       }
     }
   }

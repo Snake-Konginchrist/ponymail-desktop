@@ -1,10 +1,7 @@
 /* 只给写信窗口和它的确认层套用控件样式，不影响主窗口和设置页。 */
 .compose-window,
 .compose-sheet {
-  --compose-blue: var(--accent, #1466ea);
-  --compose-faint: color-mix(in srgb, var(--compose-blue) 10%, transparent);
-  --compose-red: color-mix(in srgb, #ed4646 82%, var(--ink));
-  --compose-pad: clamp(14px, 3.6vw, 26px);
+  --compose-pad: 24px;
   box-sizing: border-box;
   padding: 0;
   margin: auto;
@@ -12,17 +9,11 @@
   max-width: calc(100vw - 32px);
   max-height: calc(100dvh - 32px);
   color: var(--ink);
-  background: var(--surface);
+  background: var(--up);
   border: 1px solid var(--line);
   border-radius: 14px;
-  box-shadow:
-    0 24px 84px #08183433,
-    0 4px 16px #08183414;
-  font:
-    14px/1.5 "SF Pro Text",
-    "PingFang SC",
-    "Microsoft YaHei",
-    sans-serif;
+  box-shadow: var(--shadow);
+  font: inherit;
   text-align: left;
   letter-spacing: normal;
   user-select: text;
@@ -31,13 +22,8 @@
   display: flex;
   flex-direction: column;
   width: 780px;
-  height: min(740px, 89dvh);
+  height: 640px;
   overflow: hidden;
-}
-.compose-window::backdrop,
-.compose-sheet::backdrop {
-  background: #0c1b353d;
-  backdrop-filter: blur(3px);
 }
 .compose-window *,
 .compose-sheet * {
@@ -63,8 +49,7 @@
   min-height: 32px;
   padding: 0 10px;
   font-size: 13px;
-  font-weight: 500;
-  border-radius: 8px;
+  border-radius: 7px;
   cursor: pointer;
   white-space: nowrap;
   user-select: none;
@@ -74,8 +59,7 @@
 }
 .compose-window button:enabled:hover,
 .compose-sheet button:enabled:hover {
-  background: var(--soft);
-  color: var(--compose-blue);
+  background: var(--hover);
 }
 .compose-window button:disabled {
   opacity: 0.62;
@@ -90,22 +74,21 @@
 .compose-window button:focus-visible,
 .compose-sheet button:focus-visible,
 .compose-sender select:focus-visible {
-  outline: 2px solid var(--compose-blue);
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 .compose-window .compose-primary,
 .compose-sheet .compose-primary {
-  min-height: 35px;
-  padding: 0 18px;
-  background: var(--compose-blue);
+  min-height: 36px;
+  padding: 0 20px;
+  background: var(--accent);
   color: #fff;
   font-weight: 600;
-  box-shadow: 0 2px 5px var(--compose-faint);
 }
 .compose-window .compose-primary:enabled:hover,
 .compose-sheet .compose-primary:enabled:hover {
-  background: color-mix(in srgb, var(--compose-blue) 90%, #000);
-  color: #fff;
+  background: var(--accent);
+  filter: brightness(1.08);
 }
 .compose-header,
 .compose-footer {
@@ -113,17 +96,11 @@
   flex: none;
   align-items: center;
   gap: 8px;
-  background: linear-gradient(115deg, var(--surface), var(--soft));
-  padding: 12px calc(var(--compose-pad) - 6px) 12px var(--compose-pad);
-}
-.compose-header {
-  border-bottom: 1px solid var(--line);
-  color: var(--compose-blue);
+  padding: 14px 16px 8px var(--compose-pad);
 }
 .compose-header h2 {
   font-size: 16px;
-  font-weight: 600;
-  color: var(--ink);
+  font-weight: 650;
   margin: 0;
   white-space: nowrap;
 }
@@ -133,7 +110,7 @@
   color: var(--muted);
 }
 .compose-status button {
-  color: var(--compose-red);
+  color: var(--danger);
   font-size: inherit;
   padding: 0 2px;
 }
@@ -144,12 +121,12 @@
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 4px var(--compose-pad) 16px;
+  padding: 0 var(--compose-pad) 16px;
   scroll-padding: 50px 0 15px;
 }
 .compose-footer {
   border-top: 1px solid var(--line);
-  padding: 13px var(--compose-pad) 13px calc(var(--compose-pad) - 10px);
+  padding: 12px 18px;
 }
 .compose-footer small {
   color: var(--muted);
@@ -157,7 +134,10 @@
   font-variant-numeric: tabular-nums;
 }
 .compose-footer .compose-timed {
+  min-height: 36px;
   margin-left: auto;
+  padding: 0 12px;
+  border: 1px solid var(--edge);
 }
 @media (max-width: 560px), (max-height: 560px) {
   .compose-window[open] {
@@ -187,7 +167,7 @@
   @keyframes compose-enter {
     from {
       opacity: 0;
-      transform: translateY(6px) scale(0.99);
+      transform: translateY(6px);
     }
   }
 }

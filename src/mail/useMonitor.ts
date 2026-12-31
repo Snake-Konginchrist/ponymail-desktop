@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { api } from "../api";
 import type { Account, Mail } from "../models";
+import { t } from "../i18n";
+import { errorText } from "../errors";
 
 // 各账户使用单独会话。切换当前文件夹、刷新和切换通知偏好都不重启 IDLE。
 // 只有前一次等待结束后才开始下一次，避免在弱网下无限堆积连接。
@@ -35,9 +37,15 @@ export function useMonitor(
           (mail) => !mail.read && !old.some((m) => m.id === mail.id),
         ).length;
         if (latest.current.notices && count)
-          await api.notify("收到 " + count + " 封新邮件");
+          await api.notify(t("收到 {{count}} 封新邮件", { count }));
       } catch (e) {
-        if (active) latest.current.report(account.email + " · " + String(e));
+        if (active)
+          latest.current.report(
+            t("{{email}}：{{error}}", {
+              email: account.email,
+              error: errorText(e),
+            }),
+          );
       }
     }
     async function listen(account: Account) {
@@ -56,7 +64,7 @@ export function useMonitor(
     for (const account of accounts) later(() => void listen(account), 1000);
     return () => {
       active = false;
-      timers.forEach((t) => clearTimeout(t));
+      timers.forEach((timer) => clearTimeout(timer));
     };
   }, [accounts]);
 }

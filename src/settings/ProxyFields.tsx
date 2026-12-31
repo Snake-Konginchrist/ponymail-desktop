@@ -1,4 +1,5 @@
 import type { Draft, ProxyDraft } from "./account";
+import { t } from "../i18n";
 
 interface Props {
   draft: Draft;
@@ -8,6 +9,14 @@ interface Props {
   required: boolean;
 }
 
+// i18n: "不使用"
+const kinds = [
+  { value: "", label: "不使用" },
+  { value: "http", label: "HTTP" },
+  { value: "socks5", label: "SOCKS5" },
+] as const;
+
+// 代理是常用设置，始终展开。不使用时地址和端口置灰，仍能看到填在哪里。
 export default function ProxyFields({
   draft: { proxy },
   update,
@@ -18,62 +27,78 @@ export default function ProxyFields({
   const change = (values: Partial<ProxyDraft>) =>
     update({ proxy: { ...proxy, ...values } });
   return (
-    <section className="pm-settings-proxy">
+    <section className="pm-settings-proxy" aria-label={t("代理")}>
       <div className="pm-settings-caption">
-        <h3>收信代理 · IMAP</h3>
-        <select
-          name="proxyKind"
-          aria-label="收信代理类型"
-          value={proxy.enabled ? proxy.kind : ""}
-          onChange={(e) => {
-            // 关闭时保留已填写的地址，方便再次启用。
-            const kind = e.target.value as ProxyDraft["kind"] | "";
-            change(kind ? { enabled: true, kind } : { enabled: false });
-          }}
-        >
-          <option value="">不使用，直接连接</option>
-          <option value="http">HTTP 代理</option>
-          <option value="socks5">SOCKS5 代理</option>
-        </select>
+        <h3>{t("代理")}</h3>
+        <small>{t("只用于这个邮箱")}</small>
+      </div>
+      <div
+        className="pm-settings-kinds"
+        role="radiogroup"
+        aria-label={t("代理类型")}
+      >
+        {kinds.map(({ value, label }) => {
+          const chosen = (proxy.enabled ? proxy.kind : "") === value;
+          return (
+            <label key={value}>
+              <input
+                type="radio"
+                name="proxyKind"
+                value={value}
+                checked={chosen}
+                // 关闭时保留已填写的地址，方便再次启用。
+                onChange={() =>
+                  change(
+                    value ? { enabled: true, kind: value } : { enabled: false },
+                  )
+                }
+              />
+              {t(label)}
+            </label>
+          );
+        })}
+      </div>
+      <div className="pm-settings-profile">
+        <label>
+          {t("代理地址")}
+          <input
+            name="proxyHost"
+            required={proxy.enabled}
+            disabled={!proxy.enabled}
+            spellCheck={false}
+            placeholder={t("例如 127.0.0.1")}
+            value={proxy.host}
+            onChange={(e) => change({ host: e.target.value })}
+          />
+        </label>
+        <label>
+          {t("端口")}
+          <input
+            name="proxyPort"
+            aria-label={t("代理端口")}
+            required={proxy.enabled}
+            disabled={!proxy.enabled}
+            inputMode="numeric"
+            placeholder="1080"
+            value={proxy.port}
+            onChange={(e) => change({ port: e.target.value })}
+          />
+        </label>
       </div>
       {proxy.enabled && (
         <>
-          <div className="pm-settings-profile">
-            <label>
-              代理地址
-              <input
-                name="proxyHost"
-                required
-                spellCheck={false}
-                placeholder="例如 127.0.0.1"
-                value={proxy.host}
-                onChange={(e) => change({ host: e.target.value })}
-              />
-            </label>
-            <label>
-              端口
-              <input
-                name="proxyPort"
-                aria-label="代理端口"
-                required
-                inputMode="numeric"
-                value={proxy.port}
-                onChange={(e) => change({ port: e.target.value })}
-              />
-            </label>
-          </div>
           <div className="pm-settings-pair">
             <label>
-              代理用户名
+              {t("代理用户名")}
               <input
                 name="proxyUser"
-                placeholder="选填"
+                placeholder={t("选填")}
                 value={proxy.user}
                 onChange={(e) => change({ user: e.target.value })}
               />
             </label>
             <label>
-              代理密码
+              {t("代理密码")}
               <input
                 name="proxyPassword"
                 type="password"
@@ -81,17 +106,25 @@ export default function ProxyFields({
                 required={required}
                 placeholder={
                   !proxy.user.trim()
-                    ? "填写用户名后输入"
+                    ? t("填写用户名后输入")
                     : required
-                      ? "输入代理密码"
-                      : "留空保留原密码"
+                      ? t("输入代理密码")
+                      : t("留空保留原密码")
                 }
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
             </label>
           </div>
-          <small>只用于此账户收信，发信仍直接连接发件服务器。</small>
+          <label className="pm-settings-check">
+            <input
+              name="proxySmtp"
+              type="checkbox"
+              checked={proxy.smtp}
+              onChange={(e) => change({ smtp: e.target.checked })}
+            />
+            {t("发信也使用这个代理")}
+          </label>
         </>
       )}
     </section>

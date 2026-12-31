@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "PonyMail",
+  "productName": "Pony Mail",
   "version": "0.1.0",
   "identifier": "cn.skstudio.ponymail.mac",
   "build": {
@@ -13,7 +13,7 @@
     "windows": [
       {
         "create": false,
-        "title": "PonyMail",
+        "title": "Pony Mail",
         "width": 1230,
         "height": 806,
         "minWidth": 860,

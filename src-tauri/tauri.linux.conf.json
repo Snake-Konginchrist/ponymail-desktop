@@ -1,7 +1,7 @@
 {
   "identifier": "cn.skstudio.ponymail.linux",
   "bundle": {
-    "category": "Email",
+    "category": "Productivity",
     "linux": {
       "deb": {
         "files": { "/usr/bin/ponymail": "linux/ponymail" }

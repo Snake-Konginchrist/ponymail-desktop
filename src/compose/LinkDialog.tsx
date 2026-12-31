@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Dialog from "./Dialog";
 import { safeLink } from "./content";
+import { t } from "../i18n";
 
 interface Props {
   url: string;
@@ -13,7 +14,7 @@ export default function LinkDialog({ url, onApply, onCancel }: Props) {
   const [value, setValue] = useState(url);
   const [invalid, setInvalid] = useState(false);
   return (
-    <Dialog title="插入链接" onCancel={onCancel}>
+    <Dialog title={t("插入链接")} onCancel={onCancel}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -22,9 +23,9 @@ export default function LinkDialog({ url, onApply, onCancel }: Props) {
           else setInvalid(true);
         }}
       >
-        <h3>{url ? "编辑链接" : "插入链接"}</h3>
+        <h3>{url ? t("编辑链接") : t("插入链接")}</h3>
         <label className="compose-input">
-          链接地址
+          {t("链接地址")}
           <input
             value={value}
             placeholder="https://"
@@ -36,7 +37,7 @@ export default function LinkDialog({ url, onApply, onCancel }: Props) {
           />
         </label>
         {invalid && (
-          <p role="alert">请输入有效的 http、https 或 mailto 链接。</p>
+          <p role="alert">{t("请输入有效的 http、https 或 mailto 链接。")}</p>
         )}
         <div className="compose-actions">
           {url && (
@@ -45,14 +46,14 @@ export default function LinkDialog({ url, onApply, onCancel }: Props) {
               type="button"
               onClick={() => onApply("")}
             >
-              移除链接
+              {t("移除链接")}
             </button>
           )}
           <button type="button" onClick={onCancel}>
-            取消
+            {t("取消")}
           </button>
           <button type="submit" className="compose-primary">
-            确定
+            {t("确定")}
           </button>
         </div>
       </form>

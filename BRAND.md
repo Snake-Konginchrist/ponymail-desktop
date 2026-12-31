@@ -1,4 +1,4 @@
-# PonyMail 小马邮差
+# Pony Mail 小马邮差
 
 桌面端母图为 [public/pony.png](public/pony.png)。移动端使用同一份 PNG，路径为 `assets/pony.png`。文件由内置 image_gen 生成，不需要运行时图像服务。系统图标分别通过 Tauri icon 和 flutter_launcher_icons 生成。
 
@@ -6,7 +6,7 @@
 
 ## 生成提示词
 
-Design the final full-bleed square PonyMail app icon. Use the supplied image as the guide for the
+Design the final full-bleed square Pony Mail app icon. Use the supplied image as the guide for the
 adorable pony leaning toward us DELIVERING A LETTER HELD IN HER MOUTH. Keep the very charming G4
 Friendship is Magic cartoon linework, huge sparkling oval eyes, three-quarter forward face tilted a
 little toward the viewer's right, pink blush, two stubby little hooves peeking beneath envelope at

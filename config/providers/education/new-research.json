@@ -1,0 +1,82 @@
+{
+  "group": "教育邮箱：中国创新型大学",
+  "providers": [
+    {
+      "name": "中国科学院大学",
+      "domains": [
+        "ucas.ac.cn",
+        "mails.ucas.ac.cn",
+        "ucas.edu.cn",
+        "mails.ucas.edu.cn"
+      ],
+      "servers": {
+        "imapHost": "mail.cstnet.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mail.cstnet.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "上海科技大学",
+      "domains": ["shanghaitech.edu.cn"],
+      "servers": {
+        "imapHost": "imap.shanghaitech.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.shanghaitech.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "南方科技大学",
+      "domains": ["sustech.edu.cn", "mail.sustech.edu.cn"],
+      "servers": {
+        "imapHost": "imap.exmail.qq.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.exmail.qq.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "深圳理工大学",
+      "domains": ["suat-sz.edu.cn"],
+      "servers": {
+        "imapHost": "imap.exmail.qq.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.exmail.qq.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "福耀科技大学",
+      "domains": ["fyust.edu.cn"],
+      "servers": {
+        "imapHost": "imap.fyust.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.fyust.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "大湾区大学",
+      "domains": ["gbu.edu.cn"],
+      "servers": {
+        "imapHost": "imap.exmail.qq.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.exmail.qq.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    }
+  ]
+}

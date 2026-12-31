@@ -17,7 +17,7 @@ pub(super) fn required(host: &str) -> bool {
 /// 被拒绝时仍可继续，但调用方必须给出提示，不能当作成功。
 pub(super) fn send(session: &mut MailSession) -> Result<bool, String> {
     let command = format!(
-        r#"ID ("name" "PonyMail" "version" "{}" "vendor" "PonyMail")"#,
+        r#"ID ("name" "Pony Mail" "version" "{}" "vendor" "Pony Mail")"#,
         env!("CARGO_PKG_VERSION")
     );
     match session.run_command_and_check_ok(command) {
@@ -60,7 +60,7 @@ mod tests {
             assert_eq!(send(&mut client).unwrap(), accepted);
             client.examine("INBOX").unwrap();
             let commands = String::from_utf8(trace.lock().unwrap().commands.clone()).unwrap();
-            let id = commands.find("a2 ID (\"name\" \"PonyMail\"").unwrap();
+            let id = commands.find("a2 ID (\"name\" \"Pony Mail\"").unwrap();
             assert!(id < commands.find("EXAMINE").unwrap());
         }
     }

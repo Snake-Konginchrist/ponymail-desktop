@@ -1,16 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import {
-  Bold,
-  Italic,
-  Link2,
-  List,
-  ListOrdered,
-  Signature,
-} from "lucide-react";
+import { Bold, Italic, Link2, ListOrdered, Signature } from "lucide-react";
 import type { Draft } from "../models";
 import { bodyFromHtml, cleanHtml, textHtml } from "./content";
 import LinkDialog from "./LinkDialog";
+import BulletList from "./BulletList";
+import { t } from "../i18n";
 
 interface Props {
   html: string;
@@ -19,10 +14,11 @@ interface Props {
   edit: (patch: Partial<Draft>, signed?: boolean) => void;
 }
 
+// i18n: "加粗", "斜体", "项目列表", "编号列表"
 const tools = [
   ["bold", "加粗", Bold],
   ["italic", "斜体", Italic],
-  ["insertUnorderedList", "项目列表", List],
+  ["insertUnorderedList", "项目列表", BulletList],
   ["insertOrderedList", "编号列表", ListOrdered],
 ] as const;
 
@@ -120,19 +116,19 @@ export default function Editor({ html, signature, signed, edit }: Props) {
   }
 
   return (
-    <section className="compose-body" aria-label="正文编辑器">
+    <section className="compose-body" aria-label={t("正文编辑器")}>
       <div
         className="compose-format"
         role="group"
-        aria-label="正文格式"
+        aria-label={t("正文格式")}
         onMouseDown={(event) => event.preventDefault()}
       >
         {tools.map(([name, label, Icon]) => (
           <button
             key={name}
             type="button"
-            title={label}
-            aria-label={label}
+            title={t(label)}
+            aria-label={t(label)}
             aria-pressed={active.includes(name)}
             onClick={() => command(name)}
           >
@@ -141,8 +137,8 @@ export default function Editor({ html, signature, signed, edit }: Props) {
         ))}
         <button
           type="button"
-          title="插入链接"
-          aria-label="插入链接"
+          title={t("插入链接")}
+          aria-label={t("插入链接")}
           onClick={openLink}
         >
           <Link2 size={17} />
@@ -152,18 +148,19 @@ export default function Editor({ html, signature, signed, edit }: Props) {
             type="button"
             className="compose-sign-toggle"
             aria-pressed={signed}
-            title={signed ? "移除账号签名" : "添加账号签名"}
+            title={signed ? t("移除账号签名") : t("添加账号签名")}
             onClick={() => edit({}, !signed)}
           >
             <Signature size={16} />
-            签名
+            {t("签名")}
           </button>
         )}
       </div>
       <div
         ref={box}
         role="textbox"
-        aria-label="邮件正文"
+        aria-label={t("邮件正文")}
+        data-placeholder={t("撰写邮件正文…")}
         aria-multiline="true"
         className="compose-editor"
         contentEditable

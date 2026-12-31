@@ -1,6 +1,7 @@
 import { File, X } from "lucide-react";
 import type { FileData } from "../models";
 import { fileSize } from "./files";
+import { t } from "../i18n";
 
 interface Props {
   files: FileData[];
@@ -11,7 +12,7 @@ interface Props {
 export default function Attachments({ files, reading, onRemove }: Props) {
   if (!files.length) return null;
   return (
-    <ul className="compose-files" aria-label="附件列表">
+    <ul className="compose-files" aria-label={t("附件列表")}>
       {files.map((file, index) => (
         // 两个不同目录中的附件可能同名，不能按名称删除。
         <li key={index} title={file.name}>
@@ -22,7 +23,7 @@ export default function Attachments({ files, reading, onRemove }: Props) {
             className="compose-icon"
             type="button"
             disabled={reading}
-            aria-label={"移除附件 " + file.name}
+            aria-label={t("移除附件 {{name}}", { name: file.name })}
             onClick={() =>
               onRemove(files.filter((_, position) => position !== index))
             }

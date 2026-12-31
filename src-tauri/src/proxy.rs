@@ -1,6 +1,9 @@
 //! 经 HTTP 或 SOCKS5 代理建立到目标服务器的 TCP 通道，不关心通道里传输什么。
 //! 目标域名交给代理解析，本机不查询 DNS。错误信息不含代理地址、用户名和密码。
 
+mod relay;
+pub use relay::relay;
+
 use crate::model::{Proxy, ProxyKind};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use std::{

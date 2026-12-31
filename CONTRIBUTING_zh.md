@@ -34,7 +34,8 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D w
 - 代码注释使用中文，说明原因，不复述代码。
 - 手写源文件不超过 250 行，每行不超过 300 个字符。
 - 依赖通过 `pnpm add` / `pnpm remove`、`cargo add` / `cargo remove` 或 `pnpm tauri add` / `pnpm tauri remove` 增删，不手动修改锁文件。
-- 新增或修改邮箱服务商时，只改 `src/settings/providers.json`，不写进代码。`domains` 填写邮箱域名；使用各公司自有域名的企业邮箱留空。配置会打包进应用，修改后需要重新构建。
+- 新增或修改邮箱服务商时，只改 `config/providers` 文件夹，不写进代码：个人邮箱在 `personal.json`，企业邮箱在 `business.json`，高校按类别放在 `education` 下。`domains` 填写邮箱域名；使用各公司自有域名的企业邮箱留空。添加前请确认服务器能用有效证书建立 TLS 连接。配置会打包进应用，修改后需要重新构建。
+- 界面文字通过 `src/i18n.ts` 的 `t("…")` 显示，键就是中文原文，译文加到 `src/locales` 的每个文件中。
 - 所有邮件内容都视为不可信数据。不得记录密码或邮件内容。
 - MCP 和命令行工具保持只读，并独立于界面代码。
 - 中英文文档同步更新。

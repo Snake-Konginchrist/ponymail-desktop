@@ -1,0 +1,41 @@
+{
+  "group": "企业邮箱",
+  "providers": [
+    {
+      "name": "飞书企业邮箱",
+      "domains": [],
+      "servers": {
+        "imapHost": "imap.feishu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.feishu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "阿里企业邮箱",
+      "domains": [],
+      "servers": {
+        "imapHost": "imap.qiye.aliyun.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.qiye.aliyun.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "企业微信邮箱",
+      "domains": [],
+      "servers": {
+        "imapHost": "imap.exmail.qq.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.exmail.qq.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    }
+  ]
+}

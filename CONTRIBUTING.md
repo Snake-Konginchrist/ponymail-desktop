@@ -2,7 +2,7 @@
 
 English | [简体中文](CONTRIBUTING_zh.md)
 
-Thank you for helping improve PonyMail Desktop.
+Thank you for helping improve Pony Mail Desktop.
 
 ## Report a problem
 
@@ -34,7 +34,8 @@ Run `pnpm build` again before `pnpm test` whenever you change the interface. Aut
 - Write code comments in Chinese and explain why, not what.
 - Keep handwritten source files within 250 lines and lines within 300 characters.
 - Add and remove dependencies with `pnpm add` / `pnpm remove`, `cargo add` / `cargo remove`, or `pnpm tauri add` / `pnpm tauri remove`. Don't edit lock files by hand.
-- Add or change mail providers in `src/settings/providers.json`, not in code. List the address domains in `domains`, or leave it empty for business mail that uses each company's own domain. The file is built into the app, so rebuild after a change.
+- Add or change mail providers in the `config/providers` folder, not in code: `personal.json`, `business.json`, and one file per group of universities under `education`. List the address domains in `domains`, or leave it empty for business mail that uses each company's own domain. Check that the servers answer over TLS with a valid certificate before adding them. The files are built into the app, so rebuild after a change.
+- Interface text goes through `t("…")` from `src/i18n.ts`, with the Chinese source text as the key. Add the translations to every file in `src/locales`.
 - Treat all message content as untrusted. Never log passwords or message contents.
 - Keep the MCP command and the command-line tool read-only and independent of the interface.
 - Update the English and Chinese documents together.

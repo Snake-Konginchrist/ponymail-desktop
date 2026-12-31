@@ -10,7 +10,7 @@
   border-bottom: 1px solid var(--line);
 }
 .compose-line:focus-within {
-  border-color: var(--compose-blue);
+  border-color: var(--accent);
 }
 .compose-line label {
   width: 56px;
@@ -44,21 +44,10 @@
   min-width: 0;
   max-width: 100%;
 }
-.compose-sender span,
+.compose-sender .tile,
 .compose-sender svg {
   position: absolute;
   pointer-events: none;
-}
-.compose-sender span {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--compose-blue);
-  background: var(--compose-faint);
 }
 .compose-sender svg {
   right: 4px;
@@ -70,23 +59,22 @@
   min-width: 0;
   border-radius: 6px;
   text-overflow: ellipsis;
-  padding: 6px 24px 6px 32px;
+  padding: 6px 24px 6px 28px;
 }
 .compose-sender select:hover {
-  color: var(--compose-blue);
+  color: var(--link);
 }
 .compose-sender option {
   color: var(--ink);
-  background: var(--surface);
+  background: var(--up);
 }
 .compose-window .compose-add {
-  padding: 0 5px;
-  color: var(--muted);
-  min-height: 26px;
+  padding: 0 6px;
+  color: var(--link);
+  min-height: 28px;
 }
 .compose-window .compose-add[aria-expanded="true"] {
-  color: var(--compose-blue);
-  background: var(--compose-faint);
+  background: var(--selected);
 }
 .compose-body {
   display: flex;
@@ -99,29 +87,24 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  box-shadow: 0 0 0 5px var(--surface);
   display: flex;
   flex: none;
   align-items: center;
-  gap: 4px;
-  margin: 12px 0 6px;
-  padding: 4px;
-  background: var(--soft);
-  border-radius: 10px;
+  gap: 2px;
+  margin: 0 calc(-1 * var(--compose-pad)) 10px;
+  padding: 6px 18px;
+  background: var(--up);
+  border-bottom: 1px solid var(--line);
 }
 .compose-format button {
-  width: 31px;
-  min-height: 29px;
+  width: 32px;
+  min-height: 32px;
   padding: 0;
   border-radius: 6px;
 }
-.compose-format button:enabled:hover {
-  background: var(--surface);
-}
 .compose-format button[aria-pressed="true"] {
-  color: var(--compose-blue);
-  background: var(--surface);
-  box-shadow: 0 1px 4px #0c1b3512;
+  color: var(--link);
+  background: var(--selected);
 }
 .compose-format .compose-sign-toggle {
   width: auto;
@@ -133,7 +116,7 @@
 .compose-signature {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  line-height: 1.75;
+  line-height: 1.85;
   font-size: 15px;
 }
 .compose-editor {
@@ -141,11 +124,14 @@
   min-height: 150px;
   padding: 7px 0 12px;
   outline: none;
-  caret-color: var(--compose-blue);
+  caret-color: var(--accent);
   cursor: text;
 }
+.compose-editor:focus-visible {
+  outline: none;
+}
 .compose-editor:empty::before {
-  content: "撰写邮件正文…";
+  content: attr(data-placeholder);
   pointer-events: none;
 }
 .compose-editor :is(ul, ol) {
@@ -159,7 +145,7 @@
   list-style: decimal;
 }
 .compose-editor a {
-  color: var(--compose-blue);
+  color: var(--link);
   text-decoration: underline;
   cursor: text;
 }

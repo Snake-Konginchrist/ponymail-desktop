@@ -5,6 +5,8 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:14970",
     viewport: { width: 1230, height: 806 },
+    // 测试按中文界面查找文字，不受运行环境的系统语言影响。
+    locale: "zh-CN",
   },
   webServer: {
     command:

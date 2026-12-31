@@ -1,172 +1,52 @@
-.welcome {
+/* 窗口较矮时整页滚动。margin: auto 在内容超高时不会裁掉顶部，居中对齐会。 */
+.setup {
+  display: flex;
   height: 100%;
-  display: grid;
-  grid-template-columns: minmax(315px, 41fr) minmax(525px, 59fr);
-  background: var(--surface);
-}
-.sky {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(152deg, #f2f9ff 3%, #b3d9ff 63%, #7bb7ff);
-  color: #0e315f;
-  padding: clamp(32px, 4.6vw, 82px);
-  isolation: isolate;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: "Avenir Next", "Segoe UI", sans-serif;
-  font-size: 23px;
-  font-weight: 700;
-  letter-spacing: -0.9px;
-}
-.brand img {
-  width: 37px;
-  border-radius: 23%;
-}
-.intro {
-  position: relative;
-  z-index: 1;
-  margin-top: clamp(32px, 8vh, 105px);
-}
-.intro h1 {
-  font-size: clamp(36px, min(4.2vw, 6.5vh), 68px);
-  line-height: 1.24;
-  letter-spacing: 0.02em;
-  margin: 0;
-}
-.intro p {
-  font-size: clamp(14px, 1.2vw, 19px);
-  line-height: 1.85;
-  margin-top: 20px;
-  color: #35587c;
-}
-.hills {
-  position: absolute;
-  width: 100%;
-  bottom: 0;
-  left: 0;
-  height: min(56vh, 41vw);
-  object-fit: fill;
-  object-position: center bottom;
-  z-index: -1;
-  animation: arrive 0.65s ease-out;
-}
-.trust {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: white;
-  position: absolute;
-  left: clamp(32px, 4.6vw, 82px);
-  bottom: 28px;
-  font-size: 12px;
-}
-.entry {
   overflow: auto;
-  padding: 32px clamp(27px, 5vw, 90px);
-  display: flex;
+  padding: 24px;
+  background: var(--base);
 }
-.welcome .pm-settings.first {
+.setup .pm-settings.setup-card {
   position: static;
   display: block;
   overflow: visible;
-  margin: auto;
+  flex: none;
+  width: 460px;
+  height: auto;
   max-width: 100%;
   max-height: none;
-  width: 485px;
+  margin: auto;
+  padding: 22px 30px 18px;
   box-shadow: none;
-  border: 0;
-  border-radius: 0;
 }
-.welcome .first h2 {
-  font-size: 27px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
+.setup-card h2 {
+  font-size: 20px;
 }
-.first > p {
+.setup-card > p {
   color: var(--muted);
-  padding: 5px 0 22px;
+  margin: 2px 0 13px;
 }
-.welcome .first .pm-settings-primary {
-  margin-top: 18px;
+.setup .setup-card .pm-settings-primary {
   width: 100%;
-  height: 44px;
-  gap: 10px;
-  font-size: 15px;
-  border-radius: 10px;
+  height: 40px;
+  margin-top: 13px;
+  font-size: 14px;
 }
-.first .pm-settings-error {
-  padding: 8px;
+.setup-card .pm-settings-error {
   margin-top: 12px;
-  color: #bc3939;
+  padding: 9px 12px;
+  border-radius: 8px;
 }
-@keyframes arrive {
-  from {
-    transform: translateY(15px);
-    opacity: 0.4;
-  }
+.setup-card > small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
 }
-@media (max-height: 730px) {
-  .intro {
-    margin-top: 26px;
-  }
-  .sky {
-    padding-block: 26px;
-  }
-  .entry {
-    padding-block: 18px;
-  }
-  .intro p {
-    margin-top: 12px;
-  }
-  .first > p {
-    padding-bottom: 14px;
-  }
-}
-@media (max-width: 840px) {
-  .welcome {
-    display: block;
-  }
-  .sky {
-    padding: 16px 24px;
-  }
-  .sky :is(.trust, .intro) {
-    display: none;
-  }
-  .hills {
-    width: 160px;
-    height: 140px;
-    bottom: -58px;
-  }
-  .entry {
-    height: calc(100% - 69px);
-  }
-}
-.sky .brand {
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -1px;
-}
-.stamp {
-  position: absolute;
-  bottom: 14%;
-  left: 50%;
-  width: min(52%, 29vh);
-  transform: translateX(-46%) rotate(-8deg);
-  border: clamp(7px, 1.1vh, 13px) solid white;
-  border-radius: 15%;
-  box-shadow:
-    0 22px 40px #043c9b42,
-    0 2px 3px #1138781c;
-}
-@media (max-width: 840px) {
-  .sky .stamp {
-    width: 48px;
-    border: 2px solid white;
-    left: auto;
-    right: 10px;
-    transform: rotate(6deg);
-  }
+.setup-card > small svg {
+  width: 13px;
+  height: 13px;
 }

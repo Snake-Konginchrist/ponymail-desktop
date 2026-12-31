@@ -24,7 +24,7 @@ use tauri_plugin_notification::NotificationExt;
 fn notify(app: AppHandle, title: String) -> Result<(), String> {
     app.notification()
         .builder()
-        .title("PonyMail")
+        .title("Pony Mail")
         .body(title)
         .show()
         .map_err(|_| "无法显示系统通知，请检查通知权限".into())
@@ -79,5 +79,5 @@ pub fn run() {
             notify
         ])
         .run(context())
-        .expect("无法启动 PonyMail");
+        .expect("无法启动 Pony Mail");
 }

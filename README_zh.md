@@ -13,7 +13,7 @@
   <a href="docs/MCP_zh.md"><img alt="MCP：只读" src="https://img.shields.io/badge/MCP-read--only-2a9d72.svg"></a>
 </p>
 
-![小马邮箱的统一收件箱，图中为示例邮件](docs/images/inbox.png)
+![小马邮箱的统一收件箱，图中为示例邮件](docs/images/inbox_zh.png)
 
 你的 Personal Agent 想帮你处理邮件，却常常读不到：学校、公司和个人邮箱分散在不同的地方，大多没有现成的连接器。小马邮箱就是为它们搭的桥。你只需在这里登录一次各个邮箱，Agent 就能通过 [MCP](https://modelcontextprotocol.io) 同时读取它们，不必打开网页，也不必打开应用窗口。
 
@@ -44,9 +44,11 @@
 - 统一收件箱，以及各账户的文件夹、搜索、星标、归档和废纸篓
 - 批量操作、未读和星标筛选、键盘快捷键
 - 通过 IMAP IDLE 接收新邮件，服务器不支持时改为定时检查
-- 每个账户可以单独设置 HTTP 或 SOCKS5 收信代理
+- 每个账户可以单独设置 HTTP 或 SOCKS5 代理，收信和发信都可使用
 - 写信支持附件、签名、草稿自动保存和定时发送
+- 内置个人邮箱、企业邮箱，以及中国 985、211 和创新型大学的服务器设置，其他 IMAP 邮箱可以手动配置
 - 浅色和深色主题、系统通知
+- 十种界面语言：简体中文、繁体中文、英文、日文、韩文、法文、德文、西班牙文、巴西葡萄牙文和俄文
 
 ## 开始使用
 
@@ -54,17 +56,17 @@
 
 安装包发布在 [Releases](https://github.com/Snake-Konginchrist/ponymail-desktop/releases) 页面。
 
-- **macOS：** 下载 `.dmg`，打开后把 PonyMail 拖到“应用程序”。
-- **Windows：** 下载并运行 `.exe` 安装程序。
+- **macOS：** 下载 `.dmg`，打开后把 Pony Mail 拖到“应用程序”。
+- **Windows：** 下载并运行 `.exe` 安装程序，可以选择安装语言和安装位置。
 - **Linux：** Debian 和 Ubuntu 使用 `.deb`，Fedora 等使用 `.rpm`，其他发行版可以用 `.AppImage`。需要桌面环境提供密钥环服务，例如 GNOME Keyring 或 KWallet。
 
 ### 添加邮箱
 
 1. 输入邮箱地址。只有服务商要求单独的登录名时，才需要填写“登录用户名”。
 2. 输入服务商允许第三方客户端使用的密码、专用密码或授权码。
-3. 填写 IMAP 和 SMTP 服务器，支持隐式 TLS 和强制 STARTTLS。“补全空白项”只补全已知域名的空白字段，不会覆盖你填写的内容。也可以直接选择服务商，选择后会替换已填的服务器；飞书、阿里和企业微信的企业邮箱请用这种方式。
-4. 需要代理时，在“收信代理 · IMAP”里选择 HTTP 或 SOCKS5，填写地址和端口。每个账户单独设置，默认直接连接。
-5. 点击“验证并添加邮箱”。两台服务器都登录成功后才会保存，验证过程不会发送测试邮件。
+3. 在个人、企业或教育邮箱中选择服务商，也可以展开“服务器和登录名”手动填写 IMAP 和 SMTP 服务器。邮箱地址能识别时会出现“补全空白项”，它只补全空白字段，不会覆盖你填写的内容。支持隐式 TLS 和强制 STARTTLS。
+4. 需要代理时，在“代理”里选择 HTTP 或 SOCKS5，填写地址和端口。每个账户单独设置，默认直接连接。
+5. 点击“验证并添加”。两台服务器都登录成功后才会保存，验证过程不会发送测试邮件。
 
 ## 接入你的 Personal Agent
 
@@ -75,10 +77,10 @@
 安装应用并添加邮箱后，在 Agent 的 MCP 设置里填一次这条命令：
 
 ```sh
-/Applications/PonyMail.app/Contents/MacOS/ponymail-desktop mcp
+"/Applications/Pony Mail.app/Contents/MacOS/ponymail-desktop" mcp
 ```
 
-以上是 macOS 的位置。Windows 默认为 `%LOCALAPPDATA%\PonyMail\ponymail-desktop.exe`，Linux 的 deb 和 rpm 为 `/usr/bin/ponymail-desktop`，后面的参数相同。
+以上是 macOS 的位置。Windows 默认为 `%LOCALAPPDATA%\Pony Mail\ponymail-desktop.exe`，Linux 的 deb 和 rpm 为 `/usr/bin/ponymail-desktop`，后面的参数相同。
 
 然后就可以问：“我所有邮箱里有哪些未读邮件？”或者“找一下教务处上周发来的邮件。”
 
@@ -91,7 +93,7 @@ ponymail service stop
 ponymail mail check
 ```
 
-macOS 需要先安装这个短命令：打开小马邮箱，在屏幕顶部的 PonyMail 菜单中选择“安装 ponymail 命令…”。Windows 安装程序和 Linux 的 deb、rpm 会自动装好。
+macOS 需要先安装这个短命令：打开小马邮箱，在屏幕顶部的 Pony Mail 菜单中选择“安装 ponymail 命令…”。Windows 安装程序和 Linux 的 deb、rpm 会自动装好。
 
 Agent 读到的邮件按它自己的隐私条款处理。客户端配置、五个工具的用法和密码保存位置见 [MCP 说明](docs/MCP_zh.md)。
 
@@ -99,7 +101,7 @@ Agent 读到的邮件按它自己的隐私条款处理。客户端配置、五�
 
 - **登录方式：** 暂不支持 OAuth，强制使用 OAuth 的邮箱无法添加。
 - **尚未提供：** 转发、全部回复、引用原文，以及打开邮件后自动标为已读。
-- **代理：** 只用于收信（IMAP）。发信仍直接连接发件服务器，添加邮箱时发件服务器也必须能直接连上。
+- **代理：** 默认同时用于收信和发信。有些代理会拦截发信端口，可以取消勾选“发信也使用这个代理”，改为直接连接发件服务器。邮件里的远程图片不走这个代理。
 - **已发送邮件：** “已发送”文件夹里是否有副本，取决于邮箱服务商。
 - **本地数据：** 邮件缓存、附件和草稿保存在当前用户的数据目录，没有另外加密。
 - **定时发送：** 需要应用保持运行。关闭期间到期的邮件会在下次启动时发送。
@@ -147,6 +149,10 @@ pnpm tauri dev
 ## 赞赏支持
 
 小马邮箱免费开源。如果它帮到了你，欢迎通过 [Ko-fi](https://ko-fi.com/snakekongin) 或 [Buy Me a Coffee](https://buymeacoffee.com/snakekongin) 赞赏，点一颗星标也能让更多人看到它。
+
+也可以用微信扫描赞赏码：
+
+<img src="docs/images/wechat-reward.jpg" width="260" alt="微信赞赏码" />
 
 ## 星标历史
 

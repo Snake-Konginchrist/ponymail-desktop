@@ -79,7 +79,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: PonyMail-${{ matrix.name }}
+          name: Pony-Mail-${{ matrix.name }}
           path: ${{ matrix.files }}
           if-no-files-found: error
 
@@ -113,6 +113,6 @@ jobs:
             exit 1
           fi
           if [ "$draft" = none ]; then
-            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "PonyMail $tag" --generate-notes
+            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Pony Mail $tag" --generate-notes
           fi
           find installers -type f -exec gh release upload "$tag" --clobber {} +

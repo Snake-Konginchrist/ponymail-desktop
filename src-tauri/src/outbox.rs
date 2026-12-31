@@ -1,5 +1,5 @@
 //! 只在本机投递。任务包含附件快照，之后移动或删除原文件不会改变待发邮件。
-use crate::{db::*, model::Draft, smtp};
+use crate::{db::*, model::Draft, secret, smtp};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -69,7 +69,7 @@ pub async fn send(app: AppHandle, draft: Draft, when: Option<i64>) -> Reply<()> 
                 .map_err(db_error)?;
             tx.commit().map_err(db_error)
         } else {
-            smtp::send(&a, &password(id)?, &draft)?;
+            smtp::send(&a, &secret::load(&a)?, &draft)?;
             // SMTP 已受理，不应因为清理本地草稿失败让用户误以为需要重发。
             let _ = db.execute("DELETE FROM draft WHERE account=?", [id]);
             Ok(())
@@ -129,8 +129,8 @@ fn tick(db: &Connection) -> Reply<bool> {
         return Ok(false);
     };
     let result = decode::<Draft>(&json).and_then(|draft| {
-        let id = &draft.account_id;
-        smtp::send(&profile(db, id)?, &password(id)?, &draft)
+        let account = profile(db, &draft.account_id)?;
+        smtp::send(&account, &secret::load(&account)?, &draft)
     });
     // 断网可能发生在服务器接受 DATA 之后。无法确认时留给用户核对，避免盲目重发。
     match result {

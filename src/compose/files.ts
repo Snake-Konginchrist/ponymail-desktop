@@ -1,4 +1,5 @@
 import type { FileData } from "../models";
+import { t } from "../i18n";
 
 // 限额针对接口实际传输的 Base64 字符串（ASCII，一个字符一个字节），
 // 包括已恢复的附件和每个文件各自的补位，不包含 Data URL 前缀。
@@ -23,7 +24,8 @@ export function formatBytes(bytes: number) {
 function encode(file: File) {
   return new Promise<FileData>((resolve, reject) => {
     const reader = new FileReader();
-    const failure = () => reject(new Error("无法读取附件：" + file.name));
+    const failure = () =>
+      reject(new Error(t("无法读取附件：{{name}}", { name: file.name })));
     reader.onerror = reader.onabort = failure;
     reader.onload = () => {
       const result = reader.result;
@@ -44,7 +46,9 @@ export async function readFiles(existing: FileData[], picked: File[]) {
     payloadSize(existing),
   );
   if (bytes > limit)
-    throw new Error("附件编码后合计不能超过 15 MB，请减少文件或压缩后再试。");
+    throw new Error(
+      t("附件编码后合计不能超过 15 MB，请减少文件或压缩后再试。"),
+    );
   // 预检通过后顺序读取，整批成功才交给草稿，失败时不留下半批附件。
   const files = [...existing];
   for (const file of picked) files.push(await encode(file));

@@ -55,7 +55,7 @@ fn install() -> Result<String, String> {
         .map_err(|_| "无法确定程序位置")?;
     // 从磁盘映像或隔离位置运行时，路径在退出后就会失效。
     if program.starts_with("/Volumes") || program.iter().any(|part| part == "AppTranslocation") {
-        return Err("请先把 PonyMail 拖到“应用程序”，再从那里打开并安装命令".into());
+        return Err("请先把 Pony Mail 拖到“应用程序”，再从那里打开并安装命令".into());
     }
     let link = Path::new(LINK);
     if !place(&program, link)? {

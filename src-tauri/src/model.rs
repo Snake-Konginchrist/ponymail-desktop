@@ -21,9 +21,9 @@ pub struct Account {
     pub proxy: Proxy,
 }
 
-/// 每个账户独立的收信代理。关闭时保留已填写的地址，方便再次启用。
+/// 每个账户独立的代理。收信始终使用，发信可以单独关闭。关闭时保留已填写的地址，方便再次启用。
 /// 代理密码保存在系统凭据中，不属于这里。
-#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Proxy {
     pub enabled: bool,
@@ -31,6 +31,21 @@ pub struct Proxy {
     pub host: String,
     pub port: u16,
     pub user: String,
+    /// 发信是否也走这个代理。部分代理禁止发信端口，需要允许用户单独直连。
+    pub smtp: bool,
+}
+
+impl Default for Proxy {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            kind: ProxyKind::default(),
+            host: String::new(),
+            port: 0,
+            user: String::new(),
+            smtp: true,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Default, PartialEq, Serialize, Deserialize)]

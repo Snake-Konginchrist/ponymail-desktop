@@ -1,15 +1,18 @@
 import { useState, type FormEvent } from "react";
-import { Eye, EyeOff } from "lucide-react";
 import type { Account } from "../models";
 import {
   draftFor,
   needsPassword,
   needsProxyPassword,
-  validate,
   type Draft,
 } from "./account";
+import { validate } from "./validate";
+import Disclosure from "./Disclosure";
+import { EmailField, LoginField, PasswordField } from "./LoginFields";
+import ProfileFields from "./ProfileFields";
 import ProxyFields from "./ProxyFields";
-import ServerFields from "./ServerFields";
+import ServerFields, { ProviderField } from "./ServerFields";
+import { t } from "../i18n";
 
 interface Props {
   id: string;
@@ -36,7 +39,6 @@ export default function AccountForm({
   // 密码只在当前表单生命周期内存在，绝不合并进账户对象，也不读取已保存的密码。
   const [password, setPassword] = useState("");
   const [proxyPassword, setProxyPassword] = useState("");
-  const [visible, setVisible] = useState(false);
   const required = needsPassword(draft, original);
 
   function update(values: Partial<Draft>) {
@@ -50,9 +52,13 @@ export default function AccountForm({
     const result = validate(draft, password, proxyPassword, accounts, original);
     if ("message" in result) {
       setError(result.message);
-      // 小窗中错误字段可能在滚动区域之外，聚焦后由浏览器滚动至该输入框。
+      // 错误字段可能在收起的分组里或滚动区域之外。先展开，聚焦后由浏览器滚动过去。
       const field = event.currentTarget.elements.namedItem(result.field);
-      if (field instanceof HTMLElement) field.focus();
+      if (field instanceof HTMLElement) {
+        const group = field.closest("details");
+        if (group) group.open = true;
+        field.focus();
+      }
       return;
     }
     // 空字符串表示不修改原密码；不能裁剪真实密码中的空格。
@@ -61,111 +67,68 @@ export default function AccountForm({
     void save(result.account, password, enabled && user ? proxyPassword : "");
   }
 
+  const email = <EmailField draft={draft} update={update} fixed={!!original} />;
+  const login = <LoginField draft={draft} update={update} />;
+  const secret = (
+    <PasswordField
+      id={id + "-password"}
+      value={password}
+      onChange={(value) => {
+        setError("");
+        setPassword(value);
+      }}
+      required={required}
+      editing={!!original}
+    />
+  );
+  const provider = <ProviderField draft={draft} update={update} />;
+  const hosts = [draft.imapHost, draft.smtpHost].filter(Boolean).join(t("，"));
+
   return (
     <form id={id} onSubmit={submit} noValidate autoComplete="off">
       <fieldset disabled={busy} className="pm-settings-fields">
-        <div className="pm-settings-pair">
-          <label>
-            邮箱地址
-            <input
-              data-initial={!original || undefined}
-              type="email"
-              name="email"
-              placeholder="name@example.com"
-              readOnly={!!original}
-              required
-              value={draft.email}
-              onChange={(e) => update({ email: e.target.value })}
-            />
-          </label>
-          <label>
-            登录用户名
-            <input
-              data-initial={!!original || undefined}
-              name="login"
-              placeholder="留空使用完整邮箱地址"
-              value={draft.login}
-              onChange={(e) => update({ login: e.target.value })}
-            />
-          </label>
-        </div>
-
-        <div>
-          <label htmlFor={id + "-password"}>应用密码</label>
-          <div className="pm-settings-password">
-            <input
-              id={id + "-password"}
-              name="password"
-              type={visible ? "text" : "password"}
-              required={required}
-              placeholder={
-                !required
-                  ? "留空保留原密码"
-                  : original
-                    ? "登录名或服务器已变更，请重新输入"
-                    : "输入应用密码或授权码"
-              }
-              value={password}
-              onChange={(e) => {
-                setError("");
-                setPassword(e.target.value);
-              }}
-            />
-            <button
-              type="button"
-              className="pm-settings-icon"
-              aria-label={visible ? "隐藏密码" : "显示密码"}
-              onClick={() => setVisible(!visible)}
-            >
-              {visible ? <EyeOff /> : <Eye />}
-            </button>
-          </div>
-          <small>已开启二次验证？请使用邮箱服务商提供的客户端专用密码。</small>
-        </div>
-
-        <ServerFields draft={draft} update={update} />
-
-        <ProxyFields
-          draft={draft}
-          update={update}
-          password={proxyPassword}
-          setPassword={(value) => {
-            setError("");
-            setProxyPassword(value);
-          }}
-          required={needsProxyPassword(draft, original)}
-        />
-
-        <div className="pm-settings-profile">
-          <label>
-            发件人名称
-            <input
-              name="name"
-              value={draft.name}
-              placeholder="选填"
-              onChange={(e) => update({ name: e.target.value })}
-            />
-          </label>
-          <label>
-            账户颜色
-            <input
-              type="color"
-              name="color"
-              value={draft.color}
-              onChange={(e) => update({ color: e.target.value })}
-            />
-          </label>
-        </div>
-        <label>
-          邮件签名
-          <textarea
-            rows={2}
-            name="signature"
-            placeholder="选填，可输入多行"
-            value={draft.signature}
-            onChange={(e) => update({ signature: e.target.value })}
+        {!original && (
+          <>
+            {email}
+            {secret}
+            {provider}
+          </>
+        )}
+        <div className="pm-settings-sections">
+          <ProxyFields
+            draft={draft}
+            update={update}
+            password={proxyPassword}
+            setPassword={(value) => {
+              setError("");
+              setProxyPassword(value);
+            }}
+            required={needsProxyPassword(draft, original)}
           />
-        </label>
+          {original && (
+            <Disclosure
+              title={t("登录信息")}
+              summary={required ? t("需要重新输入密码") : t("密码已保存")}
+            >
+              {email}
+              {login}
+              {secret}
+            </Disclosure>
+          )}
+          <Disclosure
+            title={original ? t("服务器") : t("服务器和登录名")}
+            summary={hosts || t("选择服务商后填入，也可手动填写")}
+          >
+            {original ? provider : login}
+            <ServerFields draft={draft} update={update} />
+          </Disclosure>
+          <Disclosure
+            title={t("名称、颜色和签名")}
+            summary={draft.name || t("选填")}
+          >
+            <ProfileFields draft={draft} update={update} />
+          </Disclosure>
+        </div>
       </fieldset>
     </form>
   );

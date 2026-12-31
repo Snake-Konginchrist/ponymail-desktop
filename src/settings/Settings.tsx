@@ -1,15 +1,21 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { ChevronLeft, CircleAlert, LoaderCircle, X } from "lucide-react";
+import { LoaderCircle, OctagonX, X } from "lucide-react";
+import { Trans } from "react-i18next";
+import AccountTile from "../AccountTile";
 import type { Account } from "../models";
 import AccountForm from "./AccountForm";
+import Navigation from "./Navigation";
 import Preferences from "./Preferences";
+import { describe, pageFor, type Page, type Target } from "./page";
+import { t } from "../i18n";
 import "./settings.css";
+import "./layout.css";
 import "./preferences.css";
 import "./form.css";
 
 export interface SettingsProps {
   accounts: Account[];
-  firstRun: boolean;
+  target: Target;
   onClose: () => void;
   onSave: (
     account: Account,
@@ -25,33 +31,19 @@ export interface SettingsProps {
 }
 
 // 一个原生模态窗口承载所有页面，避免在 WebView 中叠加浏览器确认框。
-// 编辑期间保留打开时的账户快照，后台刷新列表不会重置草稿或密码。
-type Page =
-  | { kind: "main" }
-  | { kind: "form"; original?: Account }
-  | { kind: "remove"; account: Account }
-  | { kind: "clear" };
-
 export default function Settings(props: SettingsProps) {
-  const { firstRun, onClose } = props;
-  const [page, setPage] = useState<Page>({ kind: firstRun ? "form" : "main" });
+  const { accounts, onClose } = props;
+  const [page, setPage] = useState<Page>(() => pageFor(props.target, accounts));
+  // 每次切换都重新建立表单，不同账户之间不会残留草稿或密码。
+  const [visit, setVisit] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-  const formId = useId();
-  const isForm = page.kind === "form";
+  const [titleId, formId] = [useId(), useId()];
+  const original = page.kind === "form" ? page.original : undefined;
   const confirming = page.kind === "remove" || page.kind === "clear";
-  const title = isForm
-    ? page.original
-      ? "编辑账户"
-      : "添加账户"
-    : page.kind === "remove"
-      ? "移除账户"
-      : page.kind === "clear"
-        ? "清除本地缓存"
-        : "设置";
+  const { title, current } = describe(page);
 
   // showModal 原生处理焦点范围、背景不可交互及关闭后的焦点恢复。
   // 清理时同步 close，兼容开发模式下 React 重复挂载副作用。
@@ -65,35 +57,37 @@ export default function Settings(props: SettingsProps) {
     const node = dialog.current!;
     node.querySelector<HTMLElement>("[data-initial]")?.focus();
     node.querySelector(".pm-settings-body")?.scrollTo(0, 0);
-  }, [page]);
+  }, [visit]);
 
   function navigate(next: Page, message = "") {
     setError("");
     setNotice(message);
     setPage(next);
+    setVisit((n) => n + 1);
   }
 
   function back() {
     if (busy) return;
-    if (page.kind === "main" || firstRun) onClose();
-    else navigate({ kind: "main" });
+    if (page.kind === "remove")
+      navigate({ kind: "form", original: page.account });
+    else if (page.kind === "clear") navigate({ kind: "general" });
+    else onClose();
   }
 
   // 成功才切页。Tauri 的拒绝值通常是字符串，也兼容 JS 层抛出的 Error。
-  async function run(action: () => Promise<void>, message: string) {
+  async function run(action: () => Promise<void>, next: Page, message: string) {
     if (busy) return;
     setBusy(true);
     setError("");
     try {
       await action();
-      if (firstRun) onClose();
-      else navigate({ kind: "main" }, message);
+      navigate(next, message);
     } catch (reason) {
       const detail = reason instanceof Error ? reason.message : reason;
       setError(
         typeof detail === "string" && detail.trim()
-          ? detail
-          : "操作失败，请稍后重试。",
+          ? t(detail)
+          : t("操作失败，请稍后重试。"),
       );
     } finally {
       setBusy(false);
@@ -120,111 +114,136 @@ export default function Settings(props: SettingsProps) {
         }
       }}
     >
-      <header className="pm-settings-header">
-        {!firstRun && page.kind !== "main" && (
+      <Navigation
+        accounts={accounts}
+        current={current}
+        busy={busy}
+        open={(target) => navigate(pageFor(target, accounts))}
+      />
+      <section className="pm-settings-page">
+        <header className="pm-settings-header">
+          {original && <AccountTile account={original} large />}
+          <h2 id={titleId}>{title}</h2>
           <button
             className="pm-settings-icon"
-            aria-label="返回设置"
-            onClick={back}
+            aria-label={t("关闭设置")}
             disabled={busy}
+            onClick={onClose}
           >
-            <ChevronLeft />
+            <X />
           </button>
-        )}
-        <h2 id={titleId}>{title}</h2>
-        <button
-          className="pm-settings-icon"
-          aria-label="关闭设置"
-          disabled={busy}
-          onClick={onClose}
-        >
-          <X />
-        </button>
-      </header>
+        </header>
 
-      <div className="pm-settings-body" key={page.kind}>
-        {page.kind === "main" && (
-          <Preferences
-            {...props}
-            edit={(original) => navigate({ kind: "form", original })}
-            remove={(account) => navigate({ kind: "remove", account })}
-            clear={() => navigate({ kind: "clear" })}
-          />
-        )}
-        {isForm && (
-          <AccountForm
-            id={formId}
-            original={page.original}
-            accounts={props.accounts}
-            busy={busy}
-            setError={setError}
-            save={(account, password, proxyPassword) =>
-              run(
-                () => props.onSave(account, password, proxyPassword),
-                page.original ? "账户已保存" : "账户已添加",
-              )
-            }
-          />
-        )}
-        {confirming && (
-          <p className="pm-settings-confirm">
-            {page.kind === "remove" ? (
-              <>
-                确认从此设备移除 <strong>{page.account.email}</strong>
-                ？移除后需要重新添加才能使用。
-              </>
-            ) : (
-              "确认清除本地邮件缓存？下次查看邮件时需要重新下载。"
-            )}
-          </p>
-        )}
-      </div>
-
-      {error && (
-        <div className="pm-settings-error" role="alert">
-          <CircleAlert />
-          {error}
+        <div className="pm-settings-body" key={visit}>
+          {page.kind === "general" && (
+            <Preferences {...props} clear={() => navigate({ kind: "clear" })} />
+          )}
+          {page.kind === "form" && (
+            <AccountForm
+              id={formId}
+              original={original}
+              accounts={accounts}
+              busy={busy}
+              setError={setError}
+              save={(account, password, proxyPassword) =>
+                run(
+                  () => props.onSave(account, password, proxyPassword),
+                  // 新账户的标识由后端生成，保存后回到通用页，列表里会出现它。
+                  original
+                    ? { kind: "form", original: account }
+                    : { kind: "general" },
+                  original ? t("已保存") : t("邮箱已添加"),
+                )
+              }
+            />
+          )}
+          {original && (
+            <button
+              className="pm-settings-remove"
+              disabled={busy}
+              onClick={() => navigate({ kind: "remove", account: original })}
+            >
+              {t("移除这个邮箱")}
+            </button>
+          )}
+          {confirming && (
+            <p className="pm-settings-confirm">
+              {page.kind === "remove" ? (
+                <Trans
+                  t={t}
+                  i18nKey="确认从此设备移除 <strong>{{email}}</strong>？移除后需要重新添加才能使用。"
+                  values={{ email: page.account.email }}
+                  components={{ strong: <strong /> }}
+                />
+              ) : (
+                t("确认清除本地邮件缓存？下次查看邮件时需要重新下载。")
+              )}
+            </p>
+          )}
         </div>
-      )}
-      <footer className="pm-settings-footer">
-        {notice && <span role="status">{notice}</span>}
-        <button
-          data-initial={confirming || undefined}
-          disabled={busy}
-          onClick={back}
-          className={
-            page.kind === "main"
-              ? "pm-settings-primary"
-              : "pm-settings-secondary"
-          }
-        >
-          {page.kind === "main" ? "完成" : "取消"}
-        </button>
-        {isForm && (
-          <button
-            type="submit"
-            form={formId}
-            className="pm-settings-primary"
-            disabled={busy}
-          >
-            {busy && <LoaderCircle className="pm-settings-spin" />}
-            {busy ? "正在保存" : page.original ? "保存更改" : "添加账户"}
-          </button>
+
+        {error && (
+          <div className="pm-settings-error" role="alert">
+            <OctagonX />
+            {error}
+          </div>
         )}
-        {confirming && (
+        <footer className="pm-settings-footer">
+          {notice ? (
+            <span role="status">{notice}</span>
+          ) : (
+            original && <span>{t("改动服务器或代理后会重新验证")}</span>
+          )}
           <button
-            className="pm-settings-danger"
+            data-initial={confirming || undefined}
             disabled={busy}
-            onClick={() =>
-              page.kind === "remove"
-                ? run(() => props.onRemove(page.account), "账户已移除")
-                : run(props.onClear, "本地缓存已清除")
+            onClick={back}
+            className={
+              page.kind === "general"
+                ? "pm-settings-primary"
+                : "pm-settings-secondary"
             }
           >
-            {busy ? "处理中" : page.kind === "remove" ? "确认移除" : "确认清除"}
+            {page.kind === "general" ? t("完成") : t("取消")}
           </button>
-        )}
-      </footer>
+          {page.kind === "form" && (
+            <button
+              type="submit"
+              form={formId}
+              className="pm-settings-primary"
+              disabled={busy}
+            >
+              {busy && <LoaderCircle className="pm-settings-spin" />}
+              {busy
+                ? t("正在验证")
+                : original
+                  ? t("验证并保存")
+                  : t("验证并添加")}
+            </button>
+          )}
+          {confirming && (
+            <button
+              className="pm-settings-danger"
+              disabled={busy}
+              onClick={() =>
+                page.kind === "remove"
+                  ? run(
+                      () => props.onRemove(page.account),
+                      { kind: "general" },
+                      t("邮箱已移除"),
+                    )
+                  : run(props.onClear, { kind: "general" }, t("本地缓存已清除"))
+              }
+            >
+              {busy
+                ? t("处理中")
+                : page.kind === "remove"
+                  ? t("确认移除")
+                  : t("确认清除")}
+            </button>
+          )}
+        </footer>
+      </section>
     </dialog>
   );
 }

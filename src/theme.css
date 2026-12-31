@@ -1,0 +1,65 @@
+/* 全部颜色只在这里定义，其他样式只引用名称，避免某一块区域与整体不一致。
+   主窗口的所有区域共用 base，浮在上面的窗口和卡片共用 up。 */
+:root {
+  --base: #ffffff;
+  --up: #ffffff;
+  --field: #ffffff;
+  --line: #dde3eb;
+  --edge: #c3ccd8;
+  --ink: #1a2431;
+  --muted: #586577;
+  --accent: #1466ea;
+  --link: #0f5ad3;
+  --selected: #dce8fd;
+  --hover: #f1f4f8;
+  --star: #c77700;
+  --danger: #be3430;
+  --danger-fill: #be3430;
+  --veil: rgb(23 32 45 / 32%);
+  --shadow: 0 18px 60px rgb(20 32 52 / 20%);
+  /* 账户颜色由用户自选，按比例混入底色后文字始终清楚。 */
+  --tile-mix: 30%;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --base: #1a2029;
+  --up: #222a35;
+  --field: #1a2029;
+  --line: #313b49;
+  --edge: #4a5668;
+  --ink: #e7ecf3;
+  --muted: #a0acbc;
+  --accent: #2a6be0;
+  --link: #86b4ff;
+  --selected: #263b5c;
+  --hover: #28313d;
+  --star: #f0b35c;
+  --danger: #ff8f88;
+  --danger-fill: #c43d38;
+  --veil: rgb(5 8 12 / 58%);
+  --shadow: 0 18px 60px rgb(0 0 0 / 50%);
+  --tile-mix: 45%;
+}
+/* 与上面的深色取值保持一致。纯 CSS 无法让两个条件共用一组声明。 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --base: #1a2029;
+    --up: #222a35;
+    --field: #1a2029;
+    --line: #313b49;
+    --edge: #4a5668;
+    --ink: #e7ecf3;
+    --muted: #a0acbc;
+    --accent: #2a6be0;
+    --link: #86b4ff;
+    --selected: #263b5c;
+    --hover: #28313d;
+    --star: #f0b35c;
+    --danger: #ff8f88;
+    --danger-fill: #c43d38;
+    --veil: rgb(5 8 12 / 58%);
+    --shadow: 0 18px 60px rgb(0 0 0 / 50%);
+    --tile-mix: 45%;
+  }
+}

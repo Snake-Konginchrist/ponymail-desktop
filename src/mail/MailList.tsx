@@ -1,11 +1,15 @@
-import { RefreshCw, Search, Star, Paperclip } from "lucide-react";
+import { Check, RefreshCw, Search } from "lucide-react";
 import type { Account, Mail } from "../models";
 import type { useInbox } from "./useInbox";
+import MailRow from "./MailRow";
 import { Blank } from "./Reader";
+import { t } from "../i18n";
 interface Props {
   box: ReturnType<typeof useInbox>;
   accounts: Account[];
   title: string;
+  subtitle: string;
+  unified: boolean;
   acting: boolean;
   visible: Mail[];
   q: string;
@@ -14,15 +18,22 @@ interface Props {
   setFilter: (value: string) => void;
   checked: number[];
   check: (ids: number[]) => void;
+  selecting: boolean;
+  setSelecting: (value: boolean) => void;
   active?: number;
   select: (id?: number) => void;
   toggle: (mail: Mail) => void;
 }
+// i18n: "全部", "未读", "星标"
+const filters = ["全部", "未读", "星标"];
+
 // 子组件只负责选择与显示，翻页、刷新和服务端操作由父级统一协调。
 export default function MailList({
   box,
   accounts,
   title,
+  subtitle,
+  unified,
   acting,
   visible,
   q,
@@ -31,17 +42,23 @@ export default function MailList({
   setFilter,
   checked,
   check,
+  selecting,
+  setSelecting,
   active,
   select,
   toggle,
 }: Props) {
   const selection = visible.filter((m) => checked.includes(m.id));
   return (
-    <section className="messages">
+    <section className="messages" aria-label={t("邮件列表")}>
       <header>
-        <b>{title}</b>
+        <div>
+          <h1>{title}</h1>
+          <small>{subtitle}</small>
+        </div>
         <button
-          title="刷新"
+          className="icon"
+          title={t("刷新")}
           disabled={box.busy || acting}
           onClick={box.refresh}
         >
@@ -52,7 +69,7 @@ export default function MailList({
         <Search />
         <input
           id="search"
-          placeholder="搜索主题或发件人"
+          placeholder={t("搜索主题或发件人")}
           type="search"
           value={q}
           onChange={(e) => {
@@ -63,26 +80,40 @@ export default function MailList({
         />
       </label>
       <div className="filters">
-        <input
-          type="checkbox"
-          aria-label="全选"
-          checked={!!visible.length && selection.length === visible.length}
-          onChange={(e) =>
-            check(e.target.checked ? visible.map((m) => m.id) : [])
-          }
-        />
-        {["全部", "未读", "星标"].map((t) => (
-          <button
-            className={t === filter ? "chosen" : ""}
-            key={t}
-            onClick={() => {
-              setFilter(t);
-              check([]);
-            }}
-          >
-            {t}
-          </button>
-        ))}
+        <div role="group" aria-label={t("筛选")}>
+          {filters.map((value) => (
+            <button
+              aria-pressed={value === filter}
+              key={value}
+              onClick={() => {
+                setFilter(value);
+                check([]);
+              }}
+            >
+              {t(value)}
+            </button>
+          ))}
+        </div>
+        {selecting && (
+          <label>
+            <input
+              type="checkbox"
+              checked={!!visible.length && selection.length === visible.length}
+              onChange={(e) =>
+                check(e.target.checked ? visible.map((m) => m.id) : [])
+              }
+            />
+            {t("全选")}
+          </label>
+        )}
+        <button
+          className="select"
+          aria-pressed={selecting}
+          onClick={() => setSelecting(!selecting)}
+        >
+          {!selecting && <Check />}
+          {selecting ? t("完成") : t("多选")}
+        </button>
       </div>
       {box.error && (
         <div className="warning" role="alert">
@@ -94,64 +125,32 @@ export default function MailList({
           <Blank
             label={
               box.busy
-                ? "正在同步…"
+                ? t("正在同步…")
                 : box.error
-                  ? "暂无匹配的缓存"
-                  : "没有匹配的邮件"
+                  ? t("暂无匹配的缓存")
+                  : t("没有匹配的邮件")
             }
           />
         )}
         {visible.map((m) => (
-          <div
+          <MailRow
             key={m.id}
-            id={"m" + m.id}
-            className={
-              "row " +
-              (m.id === active || checked.includes(m.id) ? "chosen" : "")
+            mail={m}
+            account={
+              unified ? accounts.find((a) => a.id === m.accountId) : undefined
             }
-          >
-            <input
-              type="checkbox"
-              aria-label={"选择 " + m.subject}
-              checked={checked.includes(m.id)}
-              onChange={() => toggle(m)}
-            />
-            <button
-              onClick={() => {
-                check([]);
-                select(m.id);
-              }}
-              className={m.read ? "" : "unread"}
-            >
-              <span>
-                <i
-                  style={{
-                    background: accounts.find((a) => a.id === m.accountId)
-                      ?.color,
-                  }}
-                />
-                {m.sender}
-              </span>
-              <time>
-                {m.date
-                  ? new Date(m.date).toLocaleDateString(undefined, {
-                      month: "numeric",
-                      day: "numeric",
-                    })
-                  : ""}
-              </time>
-              <span>{m.subject}</span>
-              <div>
-                {m.starred && <Star fill="#fcb83c" color="#fcb83c" />}
-                {!!m.attachments && <Paperclip />}
-              </div>
-              <small>{m.preview}</small>
-            </button>
-          </div>
+            chosen={
+              checked.includes(m.id) || (!checked.length && m.id === active)
+            }
+            selecting={selecting}
+            checked={checked.includes(m.id)}
+            open={() => select(m.id)}
+            toggle={() => toggle(m)}
+          />
         ))}
         {box.more && (
           <button disabled={box.busy} className="more" onClick={box.next}>
-            加载更多
+            {t("加载更多")}
           </button>
         )}
       </div>

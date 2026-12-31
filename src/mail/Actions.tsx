@@ -1,13 +1,15 @@
 import {
   Archive,
   FolderInput,
-  MailCheck,
+  Mail as MailIcon,
   MailOpen,
   Star,
   Trash2,
 } from "lucide-react";
 import { useRef } from "react";
 import type { Mail, Folder } from "../models";
+import { folderName } from "./Sidebar";
+import { t } from "../i18n";
 
 interface Props {
   items: Mail[];
@@ -21,57 +23,66 @@ export default function Actions({ items, folders, busy, act }: Props) {
   const star = items.every((m) => m.starred);
   // 统一收件箱可跨账户标记和归档；具体路径只能在选定账户内使用。
   return (
-    <div className="tools">
-      <span>{items.length > 1 ? "已选 " + items.length + " 封" : ""}</span>
+    <div className="actions">
       <button
-        title={read ? "标为未读" : "标为已读"}
+        className="icon"
+        title={read ? t("标为未读") : t("标为已读")}
         disabled={busy}
         onClick={() => act(read ? "unread" : "read")}
       >
-        {read ? <MailOpen /> : <MailCheck />}
+        {read ? <MailIcon /> : <MailOpen />}
       </button>
       <button
-        title={star ? "取消星标" : "星标"}
+        className="icon"
+        title={star ? t("取消星标") : t("星标")}
         disabled={busy}
         onClick={() => act(star ? "unstar" : "star")}
       >
-        <Star fill={star ? "#fcb83c" : "none"} />
+        <Star className={star ? "starred" : ""} />
       </button>
-      <button title="归档" disabled={busy} onClick={() => act("archive")}>
+      <button
+        className="icon"
+        title={t("归档")}
+        disabled={busy}
+        onClick={() => act("archive")}
+      >
         <Archive />
       </button>
       {folders.length > 0 && (
-        <label title="移动到文件夹">
+        <label className="icon" title={t("移动到文件夹")}>
           <FolderInput />
           <select
             disabled={busy}
             value=""
-            aria-label="移动到文件夹"
+            aria-label={t("移动到文件夹")}
             onChange={(e) => act("move", e.target.value)}
           >
             <option disabled value="">
-              移动到…
+              {t("移动到…")}
             </option>
             {folders
               .filter((f) => f.path !== items[0].folder)
               .map((f) => (
                 <option key={f.path} value={f.path}>
-                  {f.name}
+                  {folderName(f)}
                 </option>
               ))}
           </select>
         </label>
       )}
       <button
-        title="移到废纸篓"
+        className="icon"
+        title={t("移到废纸篓")}
         disabled={busy}
         onClick={() => confirm.current?.showModal()}
       >
         <Trash2 />
       </button>
       <dialog className="ask" ref={confirm}>
-        <p>将选中的 {items.length} 封邮件移到废纸篓？</p>
-        <button onClick={() => confirm.current?.close()}>取消</button>
+        <p>
+          {t("将选中的 {{count}} 封邮件移到废纸篓？", { count: items.length })}
+        </p>
+        <button onClick={() => confirm.current?.close()}>{t("取消")}</button>
         <button
           disabled={busy}
           onClick={() => {
@@ -79,7 +90,7 @@ export default function Actions({ items, folders, busy, act }: Props) {
             act("trash");
           }}
         >
-          确认移动
+          {t("确认移动")}
         </button>
       </dialog>
     </div>

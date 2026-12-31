@@ -1,0 +1,785 @@
+{
+  "group": "教育邮箱：中国 985",
+  "providers": [
+    {
+      "name": "北京大学",
+      "domains": ["pku.edu.cn"],
+      "servers": {
+        "imapHost": "imap.pku.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.pku.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "北京大学（stu.pku.edu.cn）",
+      "domains": ["stu.pku.edu.cn"],
+      "servers": {
+        "imapHost": "mail.stu.pku.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mail.stu.pku.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "北京大学（bjmu.edu.cn）",
+      "domains": ["bjmu.edu.cn"],
+      "servers": {
+        "imapHost": "mail.bjmu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mail.bjmu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "中国人民大学",
+      "domains": ["ruc.edu.cn"],
+      "servers": {
+        "imapHost": "imap.ruc.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.ruc.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "清华大学",
+      "domains": ["tsinghua.edu.cn"],
+      "servers": {
+        "imapHost": "imap.tsinghua.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.tsinghua.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "清华大学（mails.tsinghua.edu.cn）",
+      "domains": ["mails.tsinghua.edu.cn"],
+      "servers": {
+        "imapHost": "mails.tsinghua.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mails.tsinghua.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "清华大学（mail.tsinghua.edu.cn）",
+      "domains": ["mail.tsinghua.edu.cn"],
+      "servers": {
+        "imapHost": "mail.tsinghua.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mail.tsinghua.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "北京航空航天大学",
+      "domains": ["buaa.edu.cn"],
+      "servers": {
+        "imapHost": "imap.buaa.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.buaa.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "北京理工大学",
+      "domains": ["bit.edu.cn"],
+      "servers": {
+        "imapHost": "mail.bit.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mail.bit.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "中国农业大学",
+      "domains": ["cau.edu.cn"],
+      "servers": {
+        "imapHost": "mail.cau.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.cau.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "北京师范大学",
+      "domains": ["bnu.edu.cn"],
+      "servers": {
+        "imapHost": "imap.bnu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.bnu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "北京师范大学（mail.bnu.edu.cn）",
+      "domains": ["mail.bnu.edu.cn"],
+      "servers": {
+        "imapHost": "imaphz.qiye.163.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtphz.qiye.163.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "中央民族大学",
+      "domains": ["muc.edu.cn"],
+      "servers": {
+        "imapHost": "imaphz.qiye.163.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtphz.qiye.163.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "南开大学",
+      "domains": ["nankai.edu.cn", "mail.nankai.edu.cn"],
+      "servers": {
+        "imapHost": "imapxc.qiye.163.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtpxc.qiye.163.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "天津大学",
+      "domains": ["tju.edu.cn"],
+      "servers": {
+        "imapHost": "imap.tju.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.tju.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "大连理工大学",
+      "domains": ["dlut.edu.cn"],
+      "servers": {
+        "imapHost": "imap.dlut.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.dlut.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "大连理工大学（mail.dlut.edu.cn）",
+      "domains": ["mail.dlut.edu.cn"],
+      "servers": {
+        "imapHost": "mail.dlut.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mail.dlut.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "东北大学",
+      "domains": ["neu.edu.cn"],
+      "servers": {
+        "imapHost": "imap.neu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.neu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "东北大学（mail.neu.edu.cn）",
+      "domains": ["mail.neu.edu.cn"],
+      "servers": {
+        "imapHost": "mail.neu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mail.neu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "东北大学（stumail.neu.edu.cn）",
+      "domains": ["stumail.neu.edu.cn"],
+      "servers": {
+        "imapHost": "edu.icoremail.net",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "edu.icoremail.net",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "吉林大学",
+      "domains": ["jlu.edu.cn"],
+      "servers": {
+        "imapHost": "imap.jlu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.jlu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "吉林大学（mails.jlu.edu.cn）",
+      "domains": ["mails.jlu.edu.cn"],
+      "servers": {
+        "imapHost": "mails.jlu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mails.jlu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "哈尔滨工业大学",
+      "domains": ["hit.edu.cn", "stu.hit.edu.cn"],
+      "servers": {
+        "imapHost": "imap.hit.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.hit.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "复旦大学",
+      "domains": ["fudan.edu.cn"],
+      "servers": {
+        "imapHost": "mail.fudan.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mail.fudan.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "复旦大学（m.fudan.edu.cn）",
+      "domains": ["m.fudan.edu.cn"],
+      "servers": {
+        "imapHost": "imap.exmail.qq.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.exmail.qq.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "同济大学",
+      "domains": ["tongji.edu.cn"],
+      "servers": {
+        "imapHost": "imap.tongji.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.tongji.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "上海交通大学",
+      "domains": ["sjtu.edu.cn"],
+      "servers": {
+        "imapHost": "imap.sjtu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.sjtu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "上海交通大学（alumni.sjtu.edu.cn）",
+      "domains": ["alumni.sjtu.edu.cn"],
+      "servers": {
+        "imapHost": "mail.alumni.sjtu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mail.alumni.sjtu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "华东师范大学",
+      "domains": ["ecnu.edu.cn"],
+      "servers": {
+        "imapHost": "imaphz.qiye.163.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtphz.qiye.163.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "华东师范大学（stu.ecnu.edu.cn）",
+      "domains": ["stu.ecnu.edu.cn"],
+      "servers": {
+        "imapHost": "imap.exmail.qq.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.exmail.qq.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "南京大学",
+      "domains": ["nju.edu.cn", "smail.nju.edu.cn"],
+      "servers": {
+        "imapHost": "imap.exmail.qq.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.exmail.qq.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "东南大学",
+      "domains": ["seu.edu.cn"],
+      "servers": {
+        "imapHost": "imaphz.qiye.163.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtphz.qiye.163.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "浙江大学",
+      "domains": ["zju.edu.cn"],
+      "servers": {
+        "imapHost": "imap.zju.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.zju.edu.cn",
+        "smtpPort": 994,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "中国科学技术大学",
+      "domains": ["ustc.edu.cn"],
+      "servers": {
+        "imapHost": "mail.ustc.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.ustc.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "中国科学技术大学（mail.ustc.edu.cn）",
+      "domains": ["mail.ustc.edu.cn"],
+      "servers": {
+        "imapHost": "mail.ustc.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mail.ustc.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "厦门大学",
+      "domains": ["xmu.edu.cn"],
+      "servers": {
+        "imapHost": "imap.xmu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.xmu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "厦门大学（stu.xmu.edu.cn）",
+      "domains": ["stu.xmu.edu.cn"],
+      "servers": {
+        "imapHost": "cmmail.icoremail.net",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "cmmail.icoremail.net",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "山东大学",
+      "domains": ["sdu.edu.cn"],
+      "servers": {
+        "imapHost": "imap.sdu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.sdu.edu.cn",
+        "smtpPort": 994,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "山东大学（mail.sdu.edu.cn）",
+      "domains": ["mail.sdu.edu.cn"],
+      "servers": {
+        "imapHost": "imaphz.qiye.163.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtphz.qiye.163.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "中国海洋大学",
+      "domains": ["ouc.edu.cn"],
+      "servers": {
+        "imapHost": "imap.ouc.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.ouc.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "中国海洋大学（stu.ouc.edu.cn）",
+      "domains": ["stu.ouc.edu.cn"],
+      "servers": {
+        "imapHost": "edu.icoremail.net",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "edu.icoremail.net",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "武汉大学",
+      "domains": ["whu.edu.cn"],
+      "servers": {
+        "imapHost": "imap.whu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.whu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "华中科技大学",
+      "domains": ["hust.edu.cn", "mail.hust.edu.cn"],
+      "servers": {
+        "imapHost": "mail.hust.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mail.hust.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "湖南大学",
+      "domains": ["hnu.edu.cn"],
+      "servers": {
+        "imapHost": "imap.hnu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.hnu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "中南大学",
+      "domains": ["csu.edu.cn"],
+      "servers": {
+        "imapHost": "mail.csu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mail.csu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "国防科技大学",
+      "domains": ["nudt.edu.cn"],
+      "servers": {
+        "imapHost": "mail.nudt.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mail.nudt.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "中山大学",
+      "domains": ["sysu.edu.cn"],
+      "servers": {
+        "imapHost": "mail.sysu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.sysu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "中山大学（mail.sysu.edu.cn）",
+      "domains": ["mail.sysu.edu.cn"],
+      "servers": {
+        "imapHost": "mail.sysu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mail.sysu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "中山大学（mail2.sysu.edu.cn）",
+      "domains": ["mail2.sysu.edu.cn"],
+      "servers": {
+        "imapHost": "imaphz.qiye.163.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtphz.qiye.163.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "华南理工大学",
+      "domains": ["scut.edu.cn"],
+      "servers": {
+        "imapHost": "imap.scut.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.scut.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "华南理工大学（mail.scut.edu.cn）",
+      "domains": ["mail.scut.edu.cn"],
+      "servers": {
+        "imapHost": "imap.mail.scut.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.mail.scut.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "重庆大学",
+      "domains": ["cqu.edu.cn"],
+      "servers": {
+        "imapHost": "imap.cqu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.cqu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "重庆大学（stu.cqu.edu.cn）",
+      "domains": ["stu.cqu.edu.cn"],
+      "servers": {
+        "imapHost": "stu.cqu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "stu.cqu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "四川大学",
+      "domains": ["scu.edu.cn"],
+      "servers": {
+        "imapHost": "mail.scu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mail.scu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "四川大学（stu.scu.edu.cn）",
+      "domains": ["stu.scu.edu.cn"],
+      "servers": {
+        "imapHost": "edu.icoremail.net",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "edu.icoremail.net",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "电子科技大学",
+      "domains": ["uestc.edu.cn"],
+      "servers": {
+        "imapHost": "imap.uestc.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.uestc.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "电子科技大学（std.uestc.edu.cn）",
+      "domains": ["std.uestc.edu.cn"],
+      "servers": {
+        "imapHost": "edu.icoremail.net",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "edu.icoremail.net",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "西安交通大学",
+      "domains": ["xjtu.edu.cn"],
+      "servers": {
+        "imapHost": "imap.xjtu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.xjtu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "西安交通大学（mail.xjtu.edu.cn）",
+      "domains": ["mail.xjtu.edu.cn"],
+      "servers": {
+        "imapHost": "mail.xjtu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mail.xjtu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "西安交通大学（stu.xjtu.edu.cn）",
+      "domains": ["stu.xjtu.edu.cn"],
+      "servers": {
+        "imapHost": "stu.xjtu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "stu.xjtu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "西北工业大学",
+      "domains": ["nwpu.edu.cn"],
+      "servers": {
+        "imapHost": "imap.nwpu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.nwpu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "西北工业大学（mail.nwpu.edu.cn）",
+      "domains": ["mail.nwpu.edu.cn"],
+      "servers": {
+        "imapHost": "mail.nwpu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mail.nwpu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "西北农林科技大学",
+      "domains": ["nwafu.edu.cn"],
+      "servers": {
+        "imapHost": "mail.nwafu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mail.nwafu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "西北农林科技大学（nwsuaf.edu.cn）",
+      "domains": ["nwsuaf.edu.cn"],
+      "servers": {
+        "imapHost": "mail.nwsuaf.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "mail.nwsuaf.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "兰州大学",
+      "domains": ["lzu.edu.cn"],
+      "servers": {
+        "imapHost": "imap.lzu.edu.cn",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.lzu.edu.cn",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    }
+  ]
+}

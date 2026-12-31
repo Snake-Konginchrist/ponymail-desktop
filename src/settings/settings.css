@@ -1,53 +1,33 @@
-/* 原生 dialog 留在应用的主题树里，进入顶层后仍可继承窗口的深浅色变量。 */
+/* 设置窗口与首次添加邮箱共用的控件。原生 dialog 留在主题树里，进入顶层后仍继承颜色。 */
 .pm-settings {
-  --pm-blue: var(--accent, #1466ea);
-  --pm-red: #d34340;
-  --pm-gutter: 22px;
+  --pm-gutter: 24px;
   position: fixed;
   inset: 0;
   margin: auto;
   padding: 0;
-  width: 550px;
+  width: 800px;
+  height: 600px;
   max-width: calc(100vw - 32px);
   max-height: calc(100dvh - 32px);
   color: var(--ink);
-  background: var(--surface);
+  background: var(--up);
   border: 1px solid var(--line);
-  border-radius: 18px;
-  box-shadow:
-    0 18px 68px #08193438,
-    0 2px 10px #08193412;
-  font:
-    13px/1.5 "SF Pro Text",
-    "PingFang SC",
-    "Microsoft YaHei",
-    sans-serif;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  font: inherit;
   text-align: left;
   overflow: hidden;
-}
-.pm-settings[open] {
-  display: flex;
-  flex-direction: column;
-}
-.pm-settings::backdrop {
-  background: rgb(13 26 49 / 28%);
-  backdrop-filter: blur(5px);
-}
-.pm-settings,
-.pm-settings * {
-  box-sizing: border-box;
 }
 .pm-settings :is(h2, h3, p) {
   margin: 0;
 }
 .pm-settings h2 {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 650;
-  letter-spacing: 0.02em;
 }
 .pm-settings h3 {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 650;
 }
 .pm-settings svg {
   width: 16px;
@@ -59,16 +39,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 6px;
   padding: 0;
   margin: 0;
   background: none;
   color: inherit;
   border: 0;
-  border-radius: 8px;
-  box-shadow: none;
+  border-radius: 7px;
   font: inherit;
-  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -77,95 +55,54 @@
   cursor: default;
 }
 .pm-settings button:focus-visible {
-  outline: 2px solid var(--pm-blue);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 .pm-settings .pm-settings-icon {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
   color: var(--muted);
 }
 .pm-settings .pm-settings-icon:enabled:hover {
-  background: var(--soft);
+  background: var(--hover);
   color: var(--ink);
 }
 .pm-settings .pm-settings-link {
-  color: var(--pm-blue);
-  min-height: 26px;
+  color: var(--link);
   font-size: 12px;
-}
-.pm-settings .pm-settings-link:disabled {
-  color: var(--muted);
-  opacity: 1;
 }
 .pm-settings .pm-settings-link:enabled:hover {
   text-decoration: underline;
 }
 .pm-settings
   :is(.pm-settings-primary, .pm-settings-secondary, .pm-settings-danger) {
-  min-height: 31px;
-  padding: 4px 15px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  box-shadow: 0 1px 2px #0819340a;
+  height: 34px;
+  padding: 0 16px;
+  border: 1px solid var(--edge);
 }
-.pm-settings .pm-settings-primary,
-.pm-settings .pm-settings-danger {
+.pm-settings :is(.pm-settings-primary, .pm-settings-danger) {
   color: #fff;
-  background: var(--pm-blue);
+  font-weight: 600;
+  background: var(--accent);
   border-color: transparent;
 }
 .pm-settings .pm-settings-danger {
-  background: var(--pm-red);
+  background: var(--danger-fill);
 }
 .pm-settings :is(.pm-settings-primary, .pm-settings-danger):enabled:hover {
-  filter: brightness(1.09);
+  filter: brightness(1.08);
 }
 .pm-settings .pm-settings-secondary:enabled:hover {
-  background: var(--soft);
+  background: var(--hover);
 }
-
-/* 只有内容区滚动。错误信息与提交按钮不随表单滚走，后端长错误单独限高。 */
-.pm-settings-header,
-.pm-settings-footer,
-.pm-settings-caption {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  flex: none;
+.pm-settings .pm-settings-remove {
+  height: 34px;
+  margin-top: 8px;
+  color: var(--danger);
 }
-.pm-settings-header {
-  border-bottom: 1px solid var(--line);
-  padding: 13px var(--pm-gutter);
-}
-.pm-settings-header button:last-child {
-  margin-left: auto;
-}
-.pm-settings-body {
-  padding: 16px var(--pm-gutter) 20px;
-  min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-.pm-settings-caption {
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-.pm-settings-footer {
-  padding: 12px var(--pm-gutter);
-  justify-content: flex-end;
-  background: var(--bg);
-  border-top: 1px solid var(--line);
-}
-.pm-settings-footer span {
-  margin-right: auto;
-  color: var(--muted);
-}
-.pm-settings .pm-settings-confirm {
-  padding: 6px 0;
-  line-height: 1.8;
-  overflow-wrap: anywhere;
+.pm-settings .pm-settings-remove:enabled:hover {
+  text-decoration: underline;
 }
 .pm-settings-error {
   display: flex;
@@ -177,11 +114,11 @@
   overflow: auto;
   overflow-wrap: anywhere;
   color: var(--ink);
-  background: color-mix(in srgb, var(--pm-red) 10%, var(--surface));
+  background: color-mix(in srgb, var(--danger) 13%, var(--up));
 }
 .pm-settings-error svg {
   margin-top: 2px;
-  color: var(--pm-red);
+  color: var(--danger);
 }
 @media (prefers-reduced-motion: no-preference) {
   .pm-settings[open] {
@@ -194,26 +131,11 @@
 @keyframes pm-settings-enter {
   from {
     opacity: 0;
-    transform: translateY(5px) scale(0.99);
+    transform: translateY(5px);
   }
 }
 @keyframes pm-settings-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-@media (max-width: 480px), (max-height: 640px) {
-  .pm-settings {
-    --pm-gutter: 15px;
-    max-width: calc(100vw - 16px);
-    max-height: calc(100dvh - 16px);
-    border-radius: 14px;
-  }
-  .pm-settings-header,
-  .pm-settings-footer {
-    padding-block: 9px;
-  }
-  .pm-settings-body {
-    padding-block: 12px;
   }
 }

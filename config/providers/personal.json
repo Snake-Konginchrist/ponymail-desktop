@@ -1,0 +1,113 @@
+{
+  "group": "个人邮箱",
+  "providers": [
+    {
+      "name": "QQ 邮箱",
+      "domains": ["qq.com"],
+      "servers": {
+        "imapHost": "imap.qq.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.qq.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "网易 163",
+      "domains": ["163.com"],
+      "servers": {
+        "imapHost": "imap.163.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.163.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "网易 126",
+      "domains": ["126.com"],
+      "servers": {
+        "imapHost": "imap.126.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.126.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "网易 yeah.net",
+      "domains": ["yeah.net"],
+      "servers": {
+        "imapHost": "imap.yeah.net",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.yeah.net",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "阿里云个人邮箱",
+      "domains": ["aliyun.com"],
+      "servers": {
+        "imapHost": "imap.aliyun.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.aliyun.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "Gmail",
+      "domains": ["gmail.com"],
+      "servers": {
+        "imapHost": "imap.gmail.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.gmail.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "Yahoo",
+      "domains": ["yahoo.com"],
+      "servers": {
+        "imapHost": "imap.mail.yahoo.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.mail.yahoo.com",
+        "smtpPort": 465,
+        "smtpTls": true
+      }
+    },
+    {
+      "name": "Outlook",
+      "domains": ["outlook.com", "hotmail.com", "live.com"],
+      "servers": {
+        "imapHost": "outlook.office365.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.office365.com",
+        "smtpPort": 587,
+        "smtpTls": false
+      }
+    },
+    {
+      "name": "iCloud",
+      "domains": ["icloud.com", "me.com"],
+      "servers": {
+        "imapHost": "imap.mail.me.com",
+        "imapPort": 993,
+        "imapTls": true,
+        "smtpHost": "smtp.mail.me.com",
+        "smtpPort": 587,
+        "smtpTls": false
+      }
+    }
+  ]
+}

@@ -1,197 +1,244 @@
 .workspace {
   display: grid;
   grid-template-columns:
-    clamp(188px, 19vw, 264px) clamp(288px, 29vw, 410px)
+    clamp(216px, 19vw, 260px) clamp(268px, 27.6vw, 400px)
     minmax(0, 1fr);
   height: 100%;
   outline: 0;
 }
 .workspace svg {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
+  stroke-width: 1.8;
 }
-.workspace nav,
+.workspace .empty svg {
+  width: 32px;
+  height: 32px;
+  stroke-width: 1.4;
+}
+.icon {
+  flex: none;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--muted);
+}
+.workspace svg.starred {
+  color: var(--star);
+  fill: var(--star);
+}
 .messages,
 .reading {
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
-.workspace nav,
 .messages {
   border-right: 1px solid var(--line);
 }
-.workspace nav {
-  background: var(--bg);
-  padding: 12px;
-  gap: 4px;
-  user-select: none;
-}
-.workspace .brand {
-  padding: 8px 6px 12px;
-  font-size: 20px;
-}
-.workspace .brand img {
-  width: 30px;
-}
-.workspace nav button {
-  width: 100%;
-  padding: 10px;
-  gap: 10px;
-}
-.workspace nav h4 {
-  color: var(--muted);
-  font-size: 12px;
-  margin: 20px 10px 6px;
-  font-weight: 500;
-}
-.workspace .write {
-  justify-content: center;
-  background: var(--accent);
-  color: white;
-  margin-bottom: 10px;
-  box-shadow: 0 3px 8px #1052da26;
-}
-.workspace .write:hover {
-  background: var(--accent);
-  filter: brightness(1.08);
-}
-.accounts,
-.rows {
-  overflow: auto;
-  flex: 1;
-}
-.workspace i {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  flex: none;
-  margin: 0 4px;
-}
-.accounts span,
-.row span,
-.row small,
-.messages header b {
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
-  text-align: left;
-  flex: 1;
-}
-.chosen {
-  background: var(--soft);
-  color: var(--accent);
-}
 .messages header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  padding: 18px 14px 14px 20px;
-  font-size: 19px;
-}
-.search,
-.filters {
-  display: flex;
   gap: 8px;
-  align-items: center;
+  padding: 14px 12px 10px 18px;
+}
+.messages header div {
+  min-width: 0;
+}
+.messages header :is(h1, small) {
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.messages h1 {
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 650;
+}
+.messages header small {
+  color: var(--muted);
+  font-size: 12px;
 }
 .search {
-  height: 36px;
-  background: var(--bg);
-  color: var(--muted);
-  border: 1px solid var(--line);
-  border-radius: 9px;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin: 0 12px;
   padding: 0 10px;
-  margin: 0 16px;
+  background: var(--field);
+  color: var(--muted);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
 }
 .search input {
+  flex: 1;
+  min-width: 0;
   border: none;
   outline: none;
-  flex: 1;
   background: none;
-  min-width: 0;
   color: var(--ink);
+}
+.search input::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 .search:focus-within {
   border-color: var(--accent);
 }
 .filters {
-  font-size: 13px;
-  padding: 12px;
-  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.filters [role="group"] {
+  display: flex;
+  gap: 2px;
+  margin-right: auto;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
 }
 .filters button {
-  padding: 4px 10px;
+  height: 26px;
+  padding: 0 11px;
+  white-space: nowrap;
+}
+.filters [role="group"] button[aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--link);
+  font-weight: 600;
+}
+.filters label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.filters label input {
+  margin: 0;
+}
+.filters .select {
+  gap: 6px;
+  padding-inline: 8px;
+}
+.filters .select[aria-pressed="true"] {
+  color: var(--link);
+}
+.filters .select svg {
+  width: 14px;
 }
 .warning {
-  padding: 10px;
-  color: #cc6527;
+  flex: none;
+  margin: 0 12px 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--danger) 13%, var(--base));
   max-height: 95px;
   overflow: auto;
-  background: var(--bg);
   overflow-wrap: anywhere;
+}
+.rows {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 6px 6px;
 }
 .row {
   display: flex;
   align-items: center;
-  border-bottom: 1px solid var(--line);
-  padding: 0 12px;
-  gap: 5px;
+  border-radius: 8px;
+}
+.row + .row {
+  margin-top: 1px;
 }
 .row:hover {
-  background: var(--bg);
+  background: var(--hover);
+}
+.row.chosen {
+  background: var(--selected);
+}
+.row > input {
+  flex: none;
+  margin: 0 0 0 12px;
 }
 .row button {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: 1fr auto;
+  display: block;
+  position: relative;
   flex: 1;
-  gap: 4px;
-  padding: 15px 4px;
-  color: var(--ink);
+  min-width: 0;
+  padding: 11px 14px 11px 12px;
+  text-align: left;
 }
 .row button:enabled:hover {
   background: transparent;
 }
-.row span:first-child {
+.row button:has(.tile) {
+  padding-left: 46px;
+}
+.row .tile {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+.row .line {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  margin-bottom: 2px;
 }
-.row i {
-  margin-left: 0;
-}
-.row time,
+.row :is(.from, .subject),
 .row small {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row .from {
+  font-size: 13.5px;
+}
+.row :is(.subject, time, small, svg) {
   color: var(--muted);
+}
+.row time {
+  padding-left: 6px;
   font-size: 12px;
 }
 .row small {
-  grid-column: 1/-1;
-  font-size: 13px;
-}
-.row time {
-  text-align: right;
-}
-.row div {
-  text-align: right;
-  height: 19px;
+  display: block;
+  font-size: 12.5px;
 }
 .row svg {
   width: 14px;
+  height: 14px;
 }
-.unread span {
-  font-weight: 650;
+.row .unread :is(.from, .subject, time) {
+  font-weight: 700;
 }
-.unread time {
-  color: var(--accent);
+.row .unread .subject {
+  color: var(--ink);
+}
+.row .unread time {
+  color: var(--link);
 }
 .more {
   width: 100%;
   justify-content: center;
-  color: var(--accent);
+  color: var(--link);
 }
 .spin {
   animation: rotate 1s linear infinite;
