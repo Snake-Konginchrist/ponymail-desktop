@@ -4,6 +4,10 @@
 
 This file lists the notable changes in each version. It follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.1]
+
+MCP and CLI mailbox access now requires explicit permission per account. Protect new drafts during sending, retry temporary SMTP refusals and recover from failed updates.
+
 ## [0.1.0] - 2027-01-01
 
 The first version of Pony Mail for macOS, Windows and Linux.

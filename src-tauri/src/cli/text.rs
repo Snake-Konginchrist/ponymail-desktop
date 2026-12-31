@@ -11,7 +11,7 @@ pub fn clean(text: &str) -> String {
 
 pub fn accounts(list: &AccountList) -> String {
     if list.accounts.is_empty() {
-        return "还没有接入邮箱，请先在小马邮箱桌面版的设置中添加".into();
+        return "没有已授权的邮箱，请在桌面版设置中开启 MCP / CLI 只读权限".into();
     }
     list.accounts
         .iter()

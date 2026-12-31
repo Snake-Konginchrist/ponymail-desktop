@@ -1,6 +1,8 @@
 //! 阻塞式 SMTP 出站服务。调用方应在阻塞任务中执行，避免占住桌面端的异步线程。
 //! 每次操作独立创建传输对象，不在账户之间复用认证连接，也不在此处保存密码。
 
+mod failure;
+pub use failure::Failure;
 mod headers;
 mod mime;
 
@@ -42,9 +44,9 @@ pub fn validate(a: &Account, draft: &Draft) -> Result<(), String> {
 }
 
 /// 成功表示 SMTP 服务器已受理邮件，不代表对方已经收到或阅读。
-pub fn send(a: &Account, secret: &Secret, draft: &Draft) -> Result<(), String> {
+pub fn send(a: &Account, secret: &Secret, draft: &Draft) -> Result<(), Failure> {
     if a.id.trim().is_empty() || a.id != draft.account_id {
-        return Err("草稿与发件账户不匹配，请重新选择发件账户".into());
+        return Err("草稿与发件账户不匹配，请重新选择发件账户".to_owned().into());
     }
     let (sender, credentials, host) = prepare(a, &secret.password)?;
     let message = mime::compose(sender, draft)?;
@@ -54,7 +56,7 @@ pub fn send(a: &Account, secret: &Secret, draft: &Draft) -> Result<(), String> {
     connect(a, secret, credentials, host)?
         .send(&message)
         .map(|_| ())
-        .map_err(smtp_error)
+        .map_err(Failure::transport)
 }
 
 /// 只做本地校验，不打开网络连接。SMTP 登录名可能是工号或域账户，不能用发件地址代替。

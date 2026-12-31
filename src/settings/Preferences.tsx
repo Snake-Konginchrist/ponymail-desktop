@@ -1,3 +1,4 @@
+import ReadonlyPermissions from "./ReadonlyPermissions";
 import {
   Bell,
   Database,
@@ -90,6 +91,7 @@ export default function Preferences({
         </button>
       </div>
       <UpdateRow />
+      <ReadonlyPermissions />
     </div>
   );
 }

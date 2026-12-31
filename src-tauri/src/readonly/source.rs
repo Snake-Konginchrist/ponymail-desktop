@@ -2,7 +2,6 @@
 //! 只引用读取函数，不接触发件、标记或移动，也不写入本地缓存。
 use super::types::*;
 use crate::{
-    accounts,
     db::{Reply, Store},
     imap_client::{self, Filter, Found},
     mime,
@@ -36,13 +35,13 @@ impl Source {
         if !self.store.0.exists() {
             return Ok(Vec::new());
         }
-        accounts::list(&self.store.open()?)
+        super::permissions::allowed(&self.store.open()?)
     }
 
     fn pick(&self, wanted: Option<&str>) -> Reply<Vec<Account>> {
         let all = self.all()?;
         if all.is_empty() {
-            return Err("还没有接入邮箱，请先在小马邮箱桌面版的设置中添加".into());
+            return Err("没有已授权的邮箱，请在桌面版设置中开启 MCP / CLI 只读权限".into());
         }
         let Some(wanted) = wanted.map(str::trim).filter(|s| !s.is_empty()) else {
             return Ok(all);
@@ -52,7 +51,7 @@ impl Source {
             .filter(|a| a.id == wanted || a.email.eq_ignore_ascii_case(wanted))
             .collect();
         if found.is_empty() {
-            return Err("找不到指定的邮箱，请用 list_accounts 查看已接入的邮箱".into());
+            return Err("邮箱不存在或未授权，请在桌面版设置中检查 MCP / CLI 权限".into());
         }
         Ok(found)
     }

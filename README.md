@@ -15,13 +15,13 @@
 
 ![Pony Mail unified inbox, shown with sample mail](docs/images/inbox.png)
 
-Your Personal Agent could help with your mail, but it often can't reach it. School, work and personal mailboxes live in different places, and most have no ready-made connector. Pony Mail is the bridge. Sign in to each mailbox here once, and your agent can read them all through [MCP](https://modelcontextprotocol.io), without opening a web page or even the app window.
+Your Personal Agent could help with your mail, but it often can't reach it. School, work and personal mailboxes live in different places, and most have no ready-made connector. Pony Mail is the bridge. Enable read-only MCP / CLI access per account in Settings, and your agent can read the selected accounts through [MCP](https://modelcontextprotocol.io), without opening a web page or even the app window.
 
 It is also a complete mail client, so you can read, write and organize mail yourself in one inbox.
 
 ## Why Pony Mail
 
-- **Connect once, read everything.** Your agent can check unread mail across every mailbox, search them together, and read message text and attachment names. Every result says which mailbox it came from.
+- **Opt in per account.** Your agent can check unread mail across authorized mailboxes, search them together, and read message text and attachment names. Every result says which mailbox it came from.
 - **Works where ready-made connectors don't.** Any mailbox that accepts an IMAP password or app password can be added, including university, company, QQ, NetEase 163/126/yeah.net and Aliyun mail.
 - **Safe to hand over.** Agents can only read. There is no tool for sending, deleting, moving or marking mail, and reading never changes the unread state.
 - **Always ready.** Reading runs in its own background service, which keeps going when you close the window and restarts itself after a crash.

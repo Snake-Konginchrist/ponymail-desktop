@@ -53,7 +53,15 @@ fn accounts_come_from_the_client_database_without_login_details() {
         )
         .unwrap();
     }
-    drop(db);
+    use crate::readonly::permissions::set;
+    assert!(source.accounts().unwrap().accounts.is_empty());
+    assert!(source.pick(None).is_err());
+    assert!(set(&db, "missing", true).is_err());
+    set(&db, "a", true).unwrap();
+    assert_eq!(source.pick(None).unwrap().len(), 1);
+    assert!(source.pick(Some("b")).is_err());
+    assert!(source.pick(Some("B@example.org")).is_err());
+    set(&db, "b", true).unwrap();
     let json = serde_json::to_string(&source.accounts().unwrap()).unwrap();
     assert!(json.contains("a@example.org") && json.contains("b@example.org"));
     assert!(!json.contains("login-") && !json.contains("imap-"));
@@ -61,6 +69,16 @@ fn accounts_come_from_the_client_database_without_login_details() {
     assert_eq!(source.pick(Some("B@example.org")).unwrap()[0].id, "b");
     assert_eq!(source.pick(Some("a")).unwrap().len(), 1);
     assert!(source.pick(Some("c")).is_err());
+    set(&db, "b", false).unwrap();
+    assert!(source.pick(Some("b")).is_err());
+    assert!(source.pick(Some("B@example.org")).is_err());
+    assert_eq!(source.accounts().unwrap().accounts.len(), 1);
+    db.execute("DELETE FROM accounts WHERE id='a'", []).unwrap();
+    let count: i64 = db
+        .query_row("SELECT count(*) FROM readonly_grants", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(count, 0);
+    drop(db);
     for suffix in ["", "-wal", "-shm"] {
         let mut path = file.clone().into_os_string();
         path.push(suffix);

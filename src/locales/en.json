@@ -382,5 +382,13 @@
   "请先检查更新": "Check for updates first.",
   "更新下载失败，请稍后再试": "The update couldn’t be downloaded. Try again later.",
   "正在发送邮件，请稍后再更新": "A message is being sent. Update when it’s done.",
-  "更新安装失败，请到发布页面手动下载": "The update couldn’t be installed. Download it from the Releases page."
+  "更新安装失败，请到发布页面手动下载": "The update couldn’t be installed. Download it from the Releases page.",
+  "服务器暂时拒收，将在上述时间重试。": "The server temporarily rejected the message. We'll retry at the time shown above.",
+  "未提交邮件，请检查账户、凭据及邮件内容。": "Message not submitted. Check your account, credentials and message content.",
+  "服务器拒绝发送，请检查认证、收件地址和邮件内容。": "The server refused to send the message. Check authentication, recipient addresses and message content.",
+  "服务器持续拒收，已停止自动重试。": "The server kept rejecting the message. Automatic retries have stopped.",
+  "MCP / CLI 只读权限": "MCP / CLI read-only access",
+  "默认关闭。开启后，本机 MCP 和命令行均可读取该邮箱的邮件正文和附件名。": "Off by default. When enabled, both MCP and the CLI on this device can read message bodies and attachment names in this mailbox.",
+  "停止后台服务不会撤权，命令行仍可读取。关闭下方开关才会撤权，从下次请求起生效。": "Stopping the background service does not revoke access. The CLI can still read mail. Turn off the switch below to revoke access starting with the next request.",
+  "请手动重启": "Please restart manually"
 }

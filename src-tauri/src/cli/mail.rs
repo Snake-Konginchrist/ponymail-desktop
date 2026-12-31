@@ -7,11 +7,11 @@ use serde::Serialize;
 
 #[derive(Subcommand)]
 pub enum Mail {
-    /// 列出已接入的邮箱
+    /// 列出已授权的邮箱
     Accounts(Format),
     /// 列出文件夹和未读数
     Folders {
-        /// 邮箱标识或完整地址，省略时为全部邮箱
+        /// 邮箱标识或完整地址，省略时为全部已授权邮箱
         #[arg(long)]
         account: Option<String>,
         #[command(flatten)]
@@ -67,7 +67,7 @@ pub enum Mail {
     },
     /// 逐个邮箱实际读信，并确认已读状态没有改变
     Check {
-        /// 邮箱标识或完整地址，省略时为全部邮箱
+        /// 邮箱标识或完整地址，省略时为全部已授权邮箱
         #[arg(long)]
         account: Option<String>,
     },
@@ -75,7 +75,7 @@ pub enum Mail {
 
 #[derive(Args)]
 pub struct Scope {
-    /// 邮箱标识或完整地址，省略时为全部邮箱
+    /// 邮箱标识或完整地址，省略时为全部已授权邮箱
     #[arg(long)]
     account: Option<String>,
     /// 文件夹路径，默认 INBOX

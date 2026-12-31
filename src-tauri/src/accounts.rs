@@ -15,7 +15,7 @@ pub async fn accounts(app: AppHandle) -> Reply<Vec<Account>> {
     work(app, |db| list(&db)).await
 }
 
-/// 全部已接入的邮箱。界面和 MCP 使用同一份配置。
+/// 界面显示全部邮箱，不受外部读取授权限制。
 pub fn list(db: &rusqlite::Connection) -> Reply<Vec<Account>> {
     let mut stmt = db
         .prepare("SELECT profile FROM accounts ORDER BY rowid")
@@ -25,7 +25,6 @@ pub fn list(db: &rusqlite::Connection) -> Reply<Vec<Account>> {
         .map(|s| decode(&s.map_err(db_error)?))
         .collect()
 }
-
 // 业务操作都从本地已验证的配置查找服务器，不允许前端把已保存的密码转发到新主机。
 fn same_connection(a: &Account, b: &Account) -> bool {
     a.email == b.email
@@ -79,6 +78,7 @@ pub async fn save_account(
         if !adding && changed {
             // 更换邮箱来源后旧 UID 无效，禁止对新服务器沿用旧缓存或旧投递队列。
             guard_jobs(&tx, &account.id)?;
+            crate::readonly::permissions::set(&tx, &account.id, false)?;
             tx.execute("DELETE FROM mail WHERE account=?", [&account.id])
                 .map_err(db_error)?;
         }

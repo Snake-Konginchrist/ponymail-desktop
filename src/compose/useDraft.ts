@@ -12,6 +12,7 @@ export function useDraft(initial: Draft) {
   const current = useRef(version);
   const timer = useRef<number | undefined>(undefined);
   const tail = useRef(Promise.resolve());
+  const revision = useRef("");
   const queued = useRef<typeof version | null>(null);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -24,7 +25,13 @@ export function useDraft(initial: Draft) {
     if (!discard && queued.current === snapshot) return tail.current;
     queued.current = discard ? null : snapshot;
     setStatus("saving");
-    const value = discard ? null : forStorage(snapshot.draft, snapshot.signed);
+    revision.current = crypto.randomUUID();
+    const value = discard
+      ? null
+      : {
+          ...forStorage(snapshot.draft, snapshot.signed),
+          revision: revision.current,
+        };
     const write = tail.current.catch(() => {}).then(() => saveDraft(value));
     tail.current = write;
     write.then(
@@ -50,5 +57,5 @@ export function useDraft(initial: Draft) {
     timer.current = window.setTimeout(() => void flush(), 700);
   }
 
-  return { ...version, status, edit, flush };
+  return { ...version, status, edit, flush, revision };
 }

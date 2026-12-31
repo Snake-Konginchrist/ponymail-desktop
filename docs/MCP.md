@@ -10,6 +10,12 @@ It is read-only. It cannot send, delete, move or mark mail, and reading a messag
 
 Your agent must be able to start a local MCP server over standard input and output (stdio). Agents that accept only remote server addresses can't use it directly.
 
+## Mailbox permissions
+
+New and existing mailboxes default to off. In desktop settings, enable MCP / CLI read access separately for each mailbox. This allows both interfaces to read message bodies and attachment names. Each request checks the same grants, even when given an ID or address.
+
+Stopping the service does not revoke access: the CLI works independently. Turn off the mailbox switch to revoke both interfaces starting with the next request. This does not stop the service or cancel requests already in progress. After upgrading, restart any older service process before relying on these controls.
+
 ## Install and start
 
 Download an installer from the [Releases](https://github.com/Snake-Konginchrist/ponymail-desktop/releases) page, install Pony Mail, then open it and add your mailboxes. The app, the MCP command, the background service and the command-line tool are all one program, found here:
@@ -97,14 +103,14 @@ The `mail` commands connect to your mailboxes directly, without MCP or the backg
 
 | Command | Purpose |
 | --- | --- |
-| `mail accounts` | List connected mailboxes |
+| `mail accounts` | List authorized mailboxes |
 | `mail folders` | List folders and unread counts |
-| `mail unread` | Show unread mail from every mailbox |
+| `mail unread` | Show unread mail from every authorized mailbox |
 | `mail search --keyword notice --since 2027-01-01` | Search; also accepts `--from`, `--body`, `--before`, `--folder`, `--limit` and `--offset` |
 | `mail read --account MAILBOX --uid-validity N --uid N` | Read one message, using the identifiers from a search or unread list; add `--folder` for other folders |
-| `mail check` | For each mailbox, list folders, read one real message, then sign in again to confirm its read state did not change |
+| `mail check` | For each authorized mailbox, list folders, read one real message, then sign in again to confirm its read state did not change |
 
-To check every mailbox:
+To check every authorized mailbox:
 
 ```sh
 ponymail mail check
@@ -119,7 +125,7 @@ The command-line tool cannot send, delete, move or mark mail. Its messages are i
 MCP and the command line use the mailboxes already saved in the desktop app. There is no second account system, no `accounts.json` and no password environment variable.
 
 1. Open Pony Mail and add each mailbox in the settings. A mailbox is saved only after both IMAP and SMTP accept the login.
-2. Start the MCP command or the service. Mailboxes you add or remove later take effect on the next call.
+2. Start the MCP command or the service. Permission changes you make later take effect on the next call.
 
 | Item | Location |
 | --- | --- |
@@ -166,7 +172,7 @@ NetEase requires clients to identify themselves. The app, the MCP command and th
 
 ## Tools
 
-`account` accepts an `account_id` or a full email address. Leave it out to use every mailbox. Mailboxes are read at the same time over separate connections. If one fails, its own `error` explains why and the others still return results.
+`account` accepts an `account_id` or a full email address. Leave it out to use every authorized mailbox. Mailboxes are read at the same time over separate connections. If one fails, its own `error` explains why and the others still return results.
 
 | Tool | Input (optional unless noted) | Output |
 | --- | --- | --- |

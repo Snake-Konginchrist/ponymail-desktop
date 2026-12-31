@@ -18,7 +18,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: 核对发布脚本与标签
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git ls-files --error-unmatch scripts/collect-release.mjs src-tauri/tauri.release.conf.json
+          if [ "${{ inputs.draft_release }}" = true ]; then bash scripts/check-release.sh; fi
+
   package:
+    needs: preflight
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
@@ -167,14 +182,10 @@ jobs:
       - name: 上传安装包
         run: |
           tag="v$(jq -r .version src-tauri/tauri.conf.json)"
-          draft="$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null || echo none)"
-          # 已公开的版本可能有人正在下载，不能悄悄替换其中的文件。
-          if [ "$draft" = false ]; then
-            echo "::error::$tag 已经公开，请先修改版本号"
-            exit 1
-          fi
-          if [ "$draft" = none ]; then
-            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Pony Mail $tag" --generate-notes
-          fi
           node scripts/collect-release.mjs installers files
-          gh release upload "$tag" --clobber files/*
+          state="$(bash scripts/check-release.sh)"
+          if [ "$state" = new ]; then
+            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Pony Mail $tag" --generate-notes files/*
+          else
+            gh release upload "$tag" files/*
+          fi

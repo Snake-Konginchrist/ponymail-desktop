@@ -64,6 +64,8 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            readonly::permissions::readonly_permissions,
+            readonly::permissions::set_readonly_permission,
             accounts::accounts,
             accounts::save_account,
             accounts::remove_account,

@@ -5,14 +5,14 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Default, Deserialize, JsonSchema)]
 pub struct FolderInput {
-    /// 邮箱的 account_id 或完整邮箱地址。留空表示全部邮箱。
+    /// 邮箱的 account_id 或完整邮箱地址。留空表示全部已授权邮箱。
     #[serde(default)]
     pub account: Option<String>,
 }
 
 #[derive(Default, Deserialize, JsonSchema)]
 pub struct SearchInput {
-    /// 邮箱的 account_id 或完整邮箱地址。留空表示全部邮箱。
+    /// 邮箱的 account_id 或完整邮箱地址。留空表示全部已授权邮箱。
     #[serde(default)]
     pub account: Option<String>,
     /// 文件夹 path，留空为收件箱 INBOX。
@@ -46,7 +46,7 @@ pub struct SearchInput {
 
 #[derive(Default, Deserialize, JsonSchema)]
 pub struct UnreadInput {
-    /// 邮箱的 account_id 或完整邮箱地址。留空表示全部邮箱。
+    /// 邮箱的 account_id 或完整邮箱地址。留空表示全部已授权邮箱。
     #[serde(default)]
     pub account: Option<String>,
     /// 文件夹 path，留空为收件箱 INBOX。

@@ -40,7 +40,7 @@ export default function Composer({
   onClose,
   onSend,
 }: Props) {
-  const { draft, signed, edit, status, flush } = useDraft({
+  const { draft, signed, edit, status, flush, revision } = useDraft({
     ...initial,
     accountId: initial.accountId || accounts[0]?.id || "",
   });
@@ -87,10 +87,16 @@ export default function Composer({
     try {
       // 上层确认框已冻结编辑区。先取消防抖并排空写入，确保父组件发送
       // 成功后清空的草稿不会被迟到的自动保存覆盖。失败时不卸载编辑器。
-      await flush(discard);
+      const write = flush(discard);
+      const sentRevision = revision.current;
+      await write;
       if (mode !== "close") {
         checkTime(when);
-        await onSend(prepare(draft, signed ? signature : ""), when);
+        const outgoing = {
+          ...prepare(draft, signed ? signature : ""),
+          revision: sentRevision,
+        };
+        await onSend(outgoing, when);
       }
     } catch (cause) {
       setError(message(cause));

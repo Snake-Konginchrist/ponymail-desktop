@@ -40,6 +40,9 @@ impl Store {
         CREATE TABLE IF NOT EXISTS accounts(
           id TEXT PRIMARY KEY,email TEXT UNIQUE COLLATE NOCASE NOT NULL,profile TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS readonly_grants(
+          account TEXT PRIMARY KEY NOT NULL REFERENCES accounts(id) ON DELETE CASCADE
+        );
         CREATE TABLE IF NOT EXISTS mail(
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,

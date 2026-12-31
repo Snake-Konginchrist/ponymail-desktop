@@ -13,17 +13,17 @@ use std::{
 const SCRIPT: &str = r#"
 n=0
 while kill -0 "$1" 2>/dev/null && [ "$n" -lt 300 ]; do sleep 0.1; n=$((n + 1)); done
+kill -0 "$1" 2>/dev/null && exit 1
 for _ in 1 2 3 4 5; do "$3" "$2" && exit 0; sleep 0.5; done
+exit 1
 "#;
 
-/// 返回 false 表示程序没有打包成应用，应使用通常的重启方式。
-pub fn after_exit() -> io::Result<bool> {
-    let program = std::env::current_exe()?;
-    let Some(bundle) = bundle_of(&program) else {
-        return Ok(false);
-    };
-    open_after(std::process::id(), bundle, "/usr/bin/open")?;
-    Ok(true)
+pub fn current_bundle() -> Option<std::path::PathBuf> {
+    bundle_of(&std::env::current_exe().ok()?).map(Path::to_owned)
+}
+
+pub fn after_exit(bundle: &Path) -> io::Result<()> {
+    open_after(std::process::id(), bundle, "/usr/bin/open")
 }
 
 fn bundle_of(program: &Path) -> Option<&Path> {

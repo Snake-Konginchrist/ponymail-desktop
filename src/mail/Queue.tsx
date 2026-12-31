@@ -41,6 +41,21 @@ export default function Queue({ close }: { close: () => void }) {
               date: longDate(job.due),
             })}
           </p>
+          {job.status.startsWith("retry") && (
+            <p>
+              {t("服务器暂时拒收，将在上述时间重试。")} ({job.status.slice(-1)}
+              /3)
+            </p>
+          )}
+          {job.status === "failed" && (
+            <p>{t("未提交邮件，请检查账户、凭据及邮件内容。")}</p>
+          )}
+          {job.status === "rejected" && (
+            <p>{t("服务器拒绝发送，请检查认证、收件地址和邮件内容。")}</p>
+          )}
+          {job.status === "exhausted" && (
+            <p>{t("服务器持续拒收，已停止自动重试。")}</p>
+          )}
           {job.status === "uncertain" && (
             <p>
               {t("发送失败或结果未知，请先向收件人核实，系统不会自动重发。")}
@@ -52,7 +67,7 @@ export default function Queue({ close }: { close: () => void }) {
               api.cancel(job.id).then(load, (e) => setError(errorText(e)))
             }
           >
-            {job.status === "pending"
+            {job.status === "pending" || job.status.startsWith("retry")
               ? t("取消发送")
               : job.status === "sending"
                 ? t("正在发送")

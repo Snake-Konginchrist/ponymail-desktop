@@ -8,7 +8,7 @@ interface State {
   current: string;
   /** 可安装的新版本，没有时为空。 */
   version: string;
-  phase: "idle" | "checking" | "latest" | "installing";
+  phase: "idle" | "checking" | "latest" | "installing" | "installed";
   error: string;
   /** 用户点了“稍后”，本次运行不再弹出提示。 */
   dismissed: boolean;
@@ -38,7 +38,10 @@ export const useUpdate = () =>
     () => state,
   );
 
-const busy = () => state.phase === "checking" || state.phase === "installing";
+const busy = () =>
+  state.phase === "installed" ||
+  state.phase === "checking" ||
+  state.phase === "installing";
 
 export async function checkUpdate(quiet = false) {
   if (busy()) return;
@@ -50,17 +53,36 @@ export async function checkUpdate(quiet = false) {
     set({ version, dismissed, phase: version ? "idle" : "latest" });
   } catch (cause) {
     // 自动检查失败（例如断网）不打扰用户，手动检查才显示原因。
-    set({ phase: "idle", error: quiet ? "" : errorText(cause) });
+    set({
+      version: "",
+      dismissed: true,
+      phase: "idle",
+      error: quiet ? "" : errorText(cause),
+    });
   }
 }
 
 export async function installUpdate() {
-  if (busy()) return;
+  if (busy() || !state.version) return;
   set({ phase: "installing", error: "" });
   try {
     await api.installUpdate();
+    // 退出请求未生效时，避免界面一直停在下载中。
+    setTimeout(() => {
+      set({
+        phase: "installed",
+        version: "",
+        error: "更新已安装，请手动重启应用",
+        dismissed: false,
+      });
+    }, 10000);
   } catch (cause) {
-    set({ phase: "idle", error: errorText(cause), dismissed: false });
+    set({
+      version: "",
+      phase: "idle",
+      error: errorText(cause),
+      dismissed: false,
+    });
   }
 }
 

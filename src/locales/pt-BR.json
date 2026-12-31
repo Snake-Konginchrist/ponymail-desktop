@@ -382,5 +382,13 @@
   "请先检查更新": "Busque atualizações primeiro.",
   "更新下载失败，请稍后再试": "Não foi possível baixar a atualização. Tente mais tarde.",
   "正在发送邮件，请稍后再更新": "Uma mensagem está sendo enviada. Atualize depois.",
-  "更新安装失败，请到发布页面手动下载": "Não foi possível instalar a atualização. Baixe-a na página de versões."
+  "更新安装失败，请到发布页面手动下载": "Não foi possível instalar a atualização. Baixe-a na página de versões.",
+  "服务器暂时拒收，将在上述时间重试。": "O servidor recusou a mensagem temporariamente. Uma nova tentativa será feita no horário indicado acima.",
+  "未提交邮件，请检查账户、凭据及邮件内容。": "A mensagem não foi enviada ao servidor. Verifique a conta, as credenciais e o conteúdo da mensagem.",
+  "服务器拒绝发送，请检查认证、收件地址和邮件内容。": "O servidor recusou o envio. Verifique a autenticação, os endereços dos destinatários e o conteúdo da mensagem.",
+  "服务器持续拒收，已停止自动重试。": "O servidor continuou recusando a mensagem. As tentativas automáticas foram interrompidas.",
+  "MCP / CLI 只读权限": "Acesso somente leitura para MCP / CLI",
+  "默认关闭。开启后，本机 MCP 和命令行均可读取该邮箱的邮件正文和附件名。": "Desativado por padrão. Quando ativado, o MCP e a linha de comando deste dispositivo podem ler o corpo das mensagens e os nomes dos anexos desta caixa de e-mail.",
+  "停止后台服务不会撤权，命令行仍可读取。关闭下方开关才会撤权，从下次请求起生效。": "Parar o serviço em segundo plano não revoga o acesso. A linha de comando ainda pode ler os e-mails. Desative a opção abaixo para revogar o acesso a partir da próxima solicitação.",
+  "请手动重启": "Reinicie manualmente"
 }

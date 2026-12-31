@@ -382,5 +382,13 @@
   "请先检查更新": "Recherchez d’abord les mises à jour.",
   "更新下载失败，请稍后再试": "Le téléchargement a échoué. Réessayez plus tard.",
   "正在发送邮件，请稍后再更新": "Un message est en cours d’envoi. Mettez à jour ensuite.",
-  "更新安装失败，请到发布页面手动下载": "L’installation a échoué. Téléchargez la mise à jour depuis la page des versions."
+  "更新安装失败，请到发布页面手动下载": "L’installation a échoué. Téléchargez la mise à jour depuis la page des versions.",
+  "服务器暂时拒收，将在上述时间重试。": "Le serveur a temporairement refusé le message. Un nouvel essai aura lieu à l’heure indiquée ci-dessus.",
+  "未提交邮件，请检查账户、凭据及邮件内容。": "Message non transmis. Vérifiez le compte, les identifiants et le contenu du message.",
+  "服务器拒绝发送，请检查认证、收件地址和邮件内容。": "Le serveur a refusé l’envoi. Vérifiez l’authentification, les adresses des destinataires et le contenu du message.",
+  "服务器持续拒收，已停止自动重试。": "Le serveur a refusé le message à plusieurs reprises. Les tentatives automatiques ont cessé.",
+  "MCP / CLI 只读权限": "Accès en lecture seule pour MCP / CLI",
+  "默认关闭。开启后，本机 MCP 和命令行均可读取该邮箱的邮件正文和附件名。": "Désactivé par défaut. Une fois cet accès activé, MCP et la ligne de commande de cet appareil peuvent lire le corps des messages et les noms des pièces jointes de cette boîte.",
+  "停止后台服务不会撤权，命令行仍可读取。关闭下方开关才会撤权，从下次请求起生效。": "L’arrêt du service en arrière-plan ne révoque pas l’accès. La ligne de commande peut toujours lire les messages. Désactivez l’interrupteur ci-dessous pour révoquer l’accès dès la prochaine requête.",
+  "请手动重启": "Veuillez redémarrer manuellement"
 }
