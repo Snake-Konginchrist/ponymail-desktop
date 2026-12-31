@@ -27,5 +27,7 @@ export const api = {
     invoke<void>("send", { draft, when }),
   jobs: () => invoke<Job[]>("jobs"),
   cancel: (id: string) => invoke<void>("cancel", { id }),
+  checkUpdate: () => invoke<string | null>("check_update"),
+  installUpdate: () => invoke<void>("install_update"),
   notify: (title: string) => invoke<void>("notify", { title }),
 };

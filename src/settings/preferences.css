@@ -75,3 +75,7 @@
   background: var(--field);
   color: var(--ink);
 }
+.pm-settings-hint {
+  display: block;
+  color: var(--muted);
+}

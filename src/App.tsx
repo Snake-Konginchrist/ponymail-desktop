@@ -6,9 +6,11 @@ import Composer from "./compose/Composer";
 import Settings from "./settings/Settings";
 import type { Target } from "./settings/page";
 import Welcome from "./Welcome";
+import UpdateNotice from "./UpdateNotice";
 import Workspace from "./mail/Workspace";
 import Queue from "./mail/Queue";
 import { applyTheme } from "./theme";
+import { watchUpdates } from "./update";
 import "./theme.css";
 import "./App.css";
 import { useTranslation } from "react-i18next";
@@ -45,6 +47,7 @@ function App() {
     }
     reload().catch((e) => setError(errorText(e)));
   }, []);
+  useEffect(watchUpdates, []);
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
@@ -143,6 +146,7 @@ function App() {
           }}
         />
       )}
+      <UpdateNotice />
       {message && (
         <div role="status" className="toast">
           {message}

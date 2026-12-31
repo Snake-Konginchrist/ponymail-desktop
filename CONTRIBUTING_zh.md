@@ -46,3 +46,15 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D w
 仓库维护者在 GitHub 的 Actions 页面打开“打包安装包”，点击 Run workflow 手动触发。推送代码、标签或合并请求都不会触发打包。
 
 工作流会在 macOS、Windows 和 Linux 上运行测试并生成安装包，文件可从该次运行的页面下载。勾选“创建 Release 草稿”后，安装包会附在以 `tauri.conf.json` 版本号命名的草稿里，由维护者检查后再公开。发布新版本前先更新这个版本号。
+
+### 发布
+
+首次发布前，仓库所有者需要在仓库的 GitHub Actions Secrets 中配置下表中的密钥。更新私钥必须与 `src-tauri/tauri.conf.json` 中的公钥配对。缺少任何必需的密钥时，打包流程会停止。
+
+| 密钥 | 用途 |
+| --- | --- |
+| `APPLE_CERTIFICATE`、`APPLE_CERTIFICATE_PASSWORD` | Developer ID Application 证书 |
+| `APPLE_API_ISSUER`、`APPLE_API_KEY`、`APPLE_API_KEY_P8` | 苹果公证 |
+| `TAURI_SIGNING_PRIVATE_KEY` | 为更新包签名 |
+
+已安装的应用从最新的公开 Release 读取 `latest.json`，草稿公开后才会提示更新。更新用的私钥请妥善备份，丢失后已安装的应用无法再自动更新。

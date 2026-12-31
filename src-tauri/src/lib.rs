@@ -9,11 +9,14 @@ mod model;
 mod outbox;
 mod proxy;
 mod readonly;
+#[cfg(target_os = "macos")]
+mod relaunch;
 mod secret;
 mod service;
 #[cfg(target_os = "macos")]
 mod shortcut;
 mod smtp;
+mod update;
 mod window;
 
 use tauri::{AppHandle, Manager};
@@ -47,6 +50,7 @@ pub fn run() {
     let builder = builder.menu(shortcut::menu).on_menu_event(shortcut::handle);
     builder
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let dir = app.path().app_local_data_dir()?;
             std::fs::create_dir_all(&dir)?;
@@ -54,6 +58,7 @@ pub fn run() {
             store.init().map_err(std::io::Error::other)?;
             outbox::start(store.clone()).map_err(std::io::Error::other)?;
             app.manage(store);
+            app.manage(update::Pending::default());
             // 页面一加载就会调用原生命令，窗口必须在数据就绪之后创建。
             window::create(app)?;
             Ok(())
@@ -76,7 +81,9 @@ pub fn run() {
             outbox::send,
             outbox::jobs,
             outbox::cancel,
-            notify
+            notify,
+            update::check_update,
+            update::install_update
         ])
         .run(context())
         .expect("无法启动 Pony Mail");

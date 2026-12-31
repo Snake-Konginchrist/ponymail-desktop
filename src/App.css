@@ -102,6 +102,41 @@ input[type="checkbox"] {
   border-radius: 10px;
   box-shadow: var(--shadow);
 }
+/* 更新提示放在右下角，不遮挡邮件列表和工具栏。 */
+.update {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  display: grid;
+  gap: 8px;
+  width: 320px;
+  padding: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--up);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.update span {
+  color: var(--muted);
+}
+.update div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+.update button {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--edge);
+}
+.update .primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
 .queue,
 .ask {
   background: var(--up);

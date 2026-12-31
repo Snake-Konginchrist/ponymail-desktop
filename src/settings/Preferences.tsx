@@ -8,6 +8,7 @@ import {
   SunMoon,
 } from "lucide-react";
 import type { SettingsProps } from "./Settings";
+import UpdateRow from "./UpdateRow";
 import { languageChoice, languages, setLanguage, t } from "../i18n";
 
 type Props = Pick<
@@ -88,6 +89,7 @@ export default function Preferences({
           {t("清除缓存")}
         </button>
       </div>
+      <UpdateRow />
     </div>
   );
 }

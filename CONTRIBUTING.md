@@ -46,3 +46,15 @@ Run `pnpm build` again before `pnpm test` whenever you change the interface. Aut
 Maintainers start packaging by hand: open “打包安装包” (package installers) on the repository's Actions page and choose Run workflow. Pushing code or tags and opening pull requests never start it.
 
 The workflow runs the tests and builds installers on macOS, Windows and Linux. Download them from the page for that run. If you select the option to create a draft release, the installers are attached to a draft named after the version in `tauri.conf.json`, for a maintainer to check and publish. Update that version before you release a new one.
+
+### Release
+
+Before the first release, the repository owner adds the secrets below to the repository's GitHub Actions secrets. The public update key in `src-tauri/tauri.conf.json` must match the private key. Packaging stops if any required secret is missing.
+
+| Secret | Purpose |
+| --- | --- |
+| `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD` | Developer ID Application certificate |
+| `APPLE_API_ISSUER`, `APPLE_API_KEY`, `APPLE_API_KEY_P8` | Apple notarization |
+| `TAURI_SIGNING_PRIVATE_KEY` | Signing updates |
+
+Installed apps read `latest.json` from the latest public release, so they offer an update only after the draft is published. Back up the private update key: without it, installed apps can't update themselves any more.

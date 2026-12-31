@@ -98,6 +98,17 @@ pub fn stop() -> Result<String, String> {
     Err(format!("后台服务未能停止，请查看日志：{}", home.log()))
 }
 
+/// 更新程序前临时停止。不保留停止标记，Agent 下次连接时会启动新版服务；
+/// 用户自己停止的服务保持停止。
+pub fn pause() -> Result<(), String> {
+    let home = Home::open()?;
+    if home.locked()? {
+        stop()?;
+        home.reset()?;
+    }
+    Ok(())
+}
+
 pub fn status() -> Result<Status, String> {
     let home = Home::open()?;
     let running = home.locked()?;

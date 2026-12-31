@@ -32,6 +32,10 @@ The first version of Pony Mail for macOS, Windows and Linux.
 - Three-pane layout with matching light and dark themes. The current account is highlighted and addresses are shown in full.
 - Ten languages, which you can change in Settings.
 
+### Updates
+
+- The app checks for new versions, tells you when one is available and installs it when you choose to.
+
 ### Known limits
 
 - OAuth sign-in is not supported, so providers that require it can't be added.
