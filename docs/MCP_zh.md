@@ -16,9 +16,10 @@ personal Agent 需要支持在本机启动标准输入输出（stdio）类型的
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm build
-cargo build --release --locked --manifest-path src-tauri/Cargo.toml
+pnpm tauri build --no-bundle -- --locked
 ```
+
+这会构建出一个程序，界面和 MCP 都由它提供。不带 `mcp` 运行即可打开界面、添加邮箱。
 
 启动命令，工作目录为项目根目录：
 

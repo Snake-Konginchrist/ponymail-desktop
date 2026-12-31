@@ -16,9 +16,10 @@ Run every command from the project root, the folder that contains `package.json`
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm build
-cargo build --release --locked --manifest-path src-tauri/Cargo.toml
+pnpm tauri build --no-bundle -- --locked
 ```
+
+This builds one program that serves as both the app and the MCP command. Run it without `mcp` to open the app and add mailboxes.
 
 Start the server with the project root as the working directory:
 
