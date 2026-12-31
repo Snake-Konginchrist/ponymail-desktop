@@ -8,7 +8,7 @@ mod tests;
 
 use crate::model::{Detail, RawMail, Summary};
 use mail_parser::{Address, Message, MessageParser, MimeHeaders};
-use std::borrow::Cow;
+use std::{borrow::Cow, collections::HashMap};
 
 /// 三个入口使用同一个解析器和相同的附件顺序，保证详情中的下标始终指向同一项。
 fn parse(bytes: &[u8]) -> Result<Message<'_>, String> {
@@ -135,6 +135,30 @@ pub fn detail(bytes: &[u8]) -> Result<Detail, String> {
             .map(|(index, part)| files::name(part.attachment_name(), index))
             .collect(),
     })
+}
+
+/// 正文用 cid 引用的内嵌图片，仅在用户选择显示时解码。类型和尺寸限制与附件预览
+/// 相同，不合格的图片直接略过，由页面显示替代文字。
+pub fn images(bytes: &[u8]) -> Result<HashMap<String, String>, String> {
+    // 单张图片另有上限，总量也要限制，避免大量图片占满页面内存。
+    const LIMIT: usize = 40 * 1024 * 1024;
+    let mail = parse(bytes)?;
+    let mut size = 0;
+    let mut found = HashMap::new();
+    for part in &mail.parts {
+        let Some(id) = part.content_id() else {
+            continue;
+        };
+        let Ok(url) = image::data_url(part) else {
+            continue;
+        };
+        size += url.len();
+        if size > LIMIT {
+            break;
+        }
+        found.entry(id.to_owned()).or_insert(url);
+    }
+    Ok(found)
 }
 
 /// 预览失败不会自动改为下载；只有明确的下载请求才允许显示保存对话框。

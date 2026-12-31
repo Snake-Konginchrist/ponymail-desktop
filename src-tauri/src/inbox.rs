@@ -5,7 +5,7 @@ use crate::{
     model::{Detail, RawMail, Summary},
 };
 use rusqlite::{Connection, params};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use tauri::AppHandle;
 
 #[tauri::command]
@@ -73,6 +73,11 @@ pub async fn attachment(app: AppHandle, id: i64, index: usize, preview: bool) ->
         mime::attachment(&raw(&db, id)?, index, preview)
     })
     .await
+}
+
+#[tauri::command]
+pub async fn images(app: AppHandle, id: i64) -> Reply<HashMap<String, String>> {
+    work(app, move |db| mime::images(&raw(&db, id)?)).await
 }
 
 #[tauri::command]

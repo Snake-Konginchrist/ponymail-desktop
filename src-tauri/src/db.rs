@@ -21,6 +21,9 @@ pub fn decode<T: DeserializeOwned>(value: &str) -> Reply<T> {
 }
 
 impl Store {
+    pub fn within(dir: PathBuf) -> Self {
+        Self(dir.join("ponymail.sqlite3"))
+    }
     pub fn open(&self) -> Reply<Connection> {
         let db = Connection::open(&self.0).map_err(db_error)?;
         db.busy_timeout(Duration::from_secs(5)).map_err(db_error)?;

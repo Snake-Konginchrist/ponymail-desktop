@@ -86,6 +86,13 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.plain a {
+  color: var(--accent);
+}
+.body-tools {
+  display: flex;
+  gap: 16px;
+}
 .text-link {
   padding: 6px 0;
   color: var(--accent);

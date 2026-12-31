@@ -183,3 +183,22 @@ fn save_preserves_original_octets_and_never_overwrites() {
     assert!(again.is_err());
     assert_eq!(content.unwrap(), b"caf\xe9");
 }
+
+#[test]
+fn inline_images_are_keyed_by_content_id_and_checked() {
+    let mail = format!(
+        "From: me@example.org\r\nMIME-Version: 1.0\r\n\
+        Content-Type: multipart/related; boundary=part\r\n\r\n\
+        --part\r\nContent-Type: text/html\r\n\r\n<img src=\"cid:logo@x\">\r\n\
+        --part\r\nContent-Type: image/png\r\nContent-ID: <logo@x>\r\n\
+        Content-Disposition: inline\r\nContent-Transfer-Encoding: base64\r\n\r\n{PNG}\r\n\
+        --part\r\nContent-Type: image/png\r\nContent-ID: <fake@x>\r\n\
+        Content-Transfer-Encoding: base64\r\n\r\n{GIF}\r\n\
+        --part\r\nContent-Type: image/svg+xml\r\nContent-ID: <vector@x>\r\n\r\n<svg/>\r\n\
+        --part--\r\n"
+    );
+    let found = images(mail.as_bytes()).unwrap();
+    assert_eq!(found.len(), 1);
+    assert_eq!(found["logo@x"], format!("data:image/png;base64,{PNG}"));
+    assert!(images(&mixed("image/png", PNG)).unwrap().is_empty());
+}

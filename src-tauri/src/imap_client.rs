@@ -2,6 +2,9 @@
 //! 每次操作独立登录，不在账户间共享已选文件夹、凭据或 UID 命名空间。
 
 mod actions;
+mod filter;
+mod identity;
+mod lookup;
 mod mailbox;
 mod protocol;
 mod reader;
@@ -11,6 +14,9 @@ use imap::{
     Client, ClientBuilder, Connection, ConnectionMode, Session, extensions::idle::SetReadTimeout,
 };
 use std::{io::ErrorKind, time::Duration};
+
+pub use filter::Filter;
+pub use lookup::Found;
 
 type MailSession = Session<Connection>;
 const READ_TIMEOUT: Duration = Duration::from_secs(30);
@@ -41,6 +47,39 @@ pub fn fetch(
     let criteria = protocol::search(query)?;
     with_session(a, password, |session| {
         reader::page(session, folder, &criteria, offset, cached)
+    })
+}
+
+/// 只取邮件头的只读搜索，供不使用本地缓存的调用方列出邮件。
+pub fn find(
+    a: &Account,
+    password: &str,
+    folder: &str,
+    filter: &Filter,
+    offset: u32,
+    limit: usize,
+) -> Result<Found, String> {
+    protocol::check_path(folder)?;
+    let criteria = filter.criteria()?;
+    with_session(a, password, |session| {
+        lookup::headers(session, folder, &criteria, offset, limit)
+    })
+}
+
+/// 只读取一封邮件的原文，不改变已读状态。
+pub fn read(
+    a: &Account,
+    password: &str,
+    folder: &str,
+    validity: u32,
+    uid: u32,
+) -> Result<RawMail, String> {
+    protocol::check_path(folder)?;
+    if validity == 0 || uid == 0 {
+        return Err("邮件标识无效，请使用搜索结果返回的标识".into());
+    }
+    with_session(a, password, |session| {
+        lookup::one(session, folder, validity, uid)
     })
 }
 
@@ -97,17 +136,22 @@ fn with_session<T>(
         })?;
     let mut client = timed_client(client)?;
     // STARTTLS 前的能力声明不可信，必须以加密后的 CAPABILITY 为准。
-    if client
-        .capabilities()
-        .map_err(|err| failure(err, "无法读取 IMAP 登录能力"))?
-        .has_str("LOGINDISABLED")
-    {
+    let (disabled, id) = {
+        let known = client
+            .capabilities()
+            .map_err(|err| failure(err, "无法读取 IMAP 登录能力"))?;
+        (known.has_str("LOGINDISABLED"), known.has_str("ID"))
+    };
+    if disabled {
         return Err("服务器已禁止 IMAP LOGIN 登录".into());
     }
     // 服务端的失败文本可能包含命令、账号或邮件正文，不将原始错误传回前端。
     let mut session = client
         .login(&a.login, password)
         .map_err(|(err, _)| failure(err, "IMAP 登录失败，请检查邮箱、授权码及 IMAP 服务设置"))?;
+    if id || identity::required(host) {
+        identity::send(&mut session)?;
+    }
     // 读超时后可能仍有前一条指令的残缺响应。失败时直接释放连接，
     // 不在失去同步的流上再次发送 LOGOUT、额外等待一次超时。
     let result = run(&mut session)?;

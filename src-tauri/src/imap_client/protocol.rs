@@ -10,28 +10,13 @@ pub fn check_path(path: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// UID SEARCH 接受完整的条件表达式，库不会替调用方转义其中的用户输入。
-/// 必须先处理反斜杠，保证用户文本始终位于同一个 quoted string 内。
+/// 界面的搜索框只有一个关键词，匹配主题或发件人。
 pub fn search(query: &str) -> Result<String, String> {
-    if query.chars().any(char::is_control) {
-        return Err("搜索内容不能包含控制字符".into());
+    super::filter::Filter {
+        text: query.into(),
+        ..Default::default()
     }
-    let text = query.trim();
-    if text.is_empty() {
-        return Ok("UNDELETED".into());
-    }
-    let escaped = text.replace('\\', "\\\\").replace('"', "\\\"");
-    if escaped.len() > 1800 {
-        return Err("搜索内容过长，请缩短关键词".into());
-    }
-    let charset = if text.is_ascii() {
-        ""
-    } else {
-        "CHARSET UTF-8 "
-    };
-    Ok(format!(
-        r#"{charset}UNDELETED OR FROM "{escaped}" SUBJECT "{escaped}""#
-    ))
+    .criteria()
 }
 
 /// 缺失、失效的 UIDVALIDITY 均不能当成 0 继续使用。文件夹重建后，相同的

@@ -18,6 +18,7 @@ export const api = {
   detail: (id: number) => invoke<Detail>("detail", { id }),
   attachment: (id: number, index: number, preview: boolean) =>
     invoke<string>("attachment", { id, index, preview }),
+  images: (id: number) => invoke<Record<string, string>>("images", { id }),
   apply: (ids: number[], action: string, target?: string) =>
     invoke<void>("apply", { ids, action, target }),
   clear: () => invoke<void>("clear_cache"),

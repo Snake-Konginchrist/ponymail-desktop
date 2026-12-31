@@ -4,9 +4,17 @@ use imap::types::{Flag, UnsolicitedResponse};
 use std::collections::{HashMap, HashSet};
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;
 
 const INCOMPLETE: &str = "IMAP 返回不完整或文件夹已变化，已取消本次同步，请刷新重试";
+
+/// 每次 FETCH 只取一种内容，标记始终一起返回。
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum Part {
+    Flags,
+    Header,
+    Full,
+}
 
 pub(super) fn page(
     session: &mut MailSession,
@@ -40,11 +48,11 @@ pub(super) fn page(
     let mut rows = HashMap::with_capacity(ids.len());
     // 命中的元数据一次取完；未命中仍分批读取，避免同时驻留 50 封大附件的解析缓冲区。
     if !hits.is_empty() {
-        fetch_batch(session, &hits, true, &mut rows)?;
+        fetch_batch(session, &hits, Part::Flags, &mut rows)?;
         check_changes(session, mailbox.exists)?;
     }
     for batch in misses.chunks(10) {
-        fetch_batch(session, batch, false, &mut rows)?;
+        fetch_batch(session, batch, Part::Full, &mut rows)?;
         check_changes(session, mailbox.exists)?;
     }
 
@@ -117,17 +125,17 @@ fn check_changes(session: &mut MailSession, exists: u32) -> Result<(), String> {
     Ok(())
 }
 
-fn fetch_batch(
+pub(super) fn fetch_batch(
     session: &mut MailSession,
     batch: &[u32],
-    reuse: bool,
+    part: Part,
     rows: &mut HashMap<u32, RawMail>,
 ) -> Result<(), String> {
     // EXAMINE + PEEK 双重确保读取原文不会修改已读状态。缓存命中绝不请求正文。
-    let fields = if reuse {
-        "(UID FLAGS)"
-    } else {
-        "(UID FLAGS BODY.PEEK[])"
+    let fields = match part {
+        Part::Flags => "(UID FLAGS)",
+        Part::Header => "(UID FLAGS BODY.PEEK[HEADER])",
+        Part::Full => "(UID FLAGS BODY.PEEK[])",
     };
     let fetched = session
         .uid_fetch(protocol::uid_set(batch), fields)
@@ -156,17 +164,19 @@ fn fetch_batch(
         });
         row.read = flags.contains(&Flag::Seen);
         row.starred = flags.contains(&Flag::Flagged);
-        if requested
-            && !reuse
-            && let Some(body) = item.body().filter(|b| !b.is_empty())
-        {
+        let bytes = match part {
+            Part::Flags => None,
+            Part::Header => item.header(),
+            Part::Full => item.body(),
+        };
+        if requested && let Some(body) = bytes.filter(|b| !b.is_empty()) {
             row.bytes = body.to_vec();
         }
     }
     // 失败即停止，避免在已知本页不可用时继续下载后面的附件。
     if batch.iter().any(|uid| {
         rows.get(uid)
-            .is_none_or(|row| !reuse && row.bytes.is_empty())
+            .is_none_or(|row| part != Part::Flags && row.bytes.is_empty())
     }) {
         return Err(INCOMPLETE.into());
     }

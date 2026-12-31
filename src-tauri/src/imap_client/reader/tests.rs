@@ -10,8 +10,8 @@ use std::{
 };
 
 #[derive(Default)]
-struct Trace {
-    commands: Vec<u8>,
+pub(in crate::imap_client) struct Trace {
+    pub commands: Vec<u8>,
     timeout: Option<Duration>,
     end_error: Option<io::ErrorKind>,
 }
@@ -52,14 +52,20 @@ impl SetReadTimeout for Stream {
 }
 
 /// 模拟构建器已读完问候，之后的登录、EXAMINE、SEARCH、FETCH 都走真实协议。
-fn session(exists: u32, replies: &str) -> (MailSession, Arc<Mutex<Trace>>) {
-    let trace = Arc::new(Mutex::new(Trace::default()));
-    let script = format!(
+pub(in crate::imap_client) fn session(
+    exists: u32,
+    replies: &str,
+) -> (MailSession, Arc<Mutex<Trace>>) {
+    login(&format!(
         "a1 OK logged in\r\n* {exists} EXISTS\r\n* OK [UIDVALIDITY 7] stable\r\n\
          a2 OK [READ-ONLY] selected\r\n{replies}"
-    );
+    ))
+}
+
+pub(in crate::imap_client) fn login(script: &str) -> (MailSession, Arc<Mutex<Trace>>) {
+    let trace = Arc::new(Mutex::new(Trace::default()));
     let stream: Connection = Box::new(Stream {
-        replies: Cursor::new(script.into_bytes()),
+        replies: Cursor::new(script.as_bytes().to_vec()),
         trace: trace.clone(),
     });
     let mut client = Client::new(stream);

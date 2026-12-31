@@ -2,10 +2,12 @@ mod accounts;
 mod db;
 mod imap_client;
 mod inbox;
+pub mod mcp;
 mod mime;
 mod model;
 mod outbox;
 mod smtp;
+mod window;
 
 use tauri::{AppHandle, Manager};
 use tauri_plugin_notification::NotificationExt;
@@ -21,16 +23,23 @@ fn notify(app: AppHandle, title: String) -> Result<(), String> {
         .map_err(|_| "无法显示系统通知，请检查通知权限".into())
 }
 
+/// 应用标识决定数据目录，界面和 MCP 必须读取同一份配置。
+fn context() -> tauri::Context {
+    tauri::generate_context!()
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
         .setup(|app| {
             let dir = app.path().app_local_data_dir()?;
             std::fs::create_dir_all(&dir)?;
-            let store = db::Store(dir.join("ponymail.sqlite3"));
+            let store = db::Store::within(dir);
             store.init().map_err(std::io::Error::other)?;
             outbox::start(store.clone()).map_err(std::io::Error::other)?;
             app.manage(store);
+            // 页面一加载就会调用原生命令，窗口必须在数据就绪之后创建。
+            window::create(app)?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -44,6 +53,7 @@ pub fn run() {
             inbox::apply,
             inbox::detail,
             inbox::attachment,
+            inbox::images,
             inbox::clear_cache,
             outbox::load_draft,
             outbox::save_draft,
@@ -52,6 +62,6 @@ pub fn run() {
             outbox::cancel,
             notify
         ])
-        .run(tauri::generate_context!())
+        .run(context())
         .expect("无法启动 PonyMail");
 }

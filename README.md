@@ -2,6 +2,8 @@
 
 小马邮箱桌面版。macOS 和 Windows 共用 Tauri 2、React、TypeScript 与 Rust，独立于 Flutter 移动端和 EquestriaMail。首次运行没有演示账户。
 
+除了图形界面，桌面版还提供一个[只读 MCP 入口](docs/MCP.md)：让本机的 personal Agent 同时查看学校、企业和个人邮箱的未读邮件，跨邮箱搜索和读信，不能发送、删除或移动邮件。
+
 ## 运行
 
 安装 [Tauri 系统构建工具](https://v2.tauri.app/start/prerequisites/)、Rust stable、Node.js 和 pnpm。使用与 package.json 的 packageManager 一致的 pnpm 版本。
@@ -29,7 +31,8 @@ pnpm tauri dev
 - 每个账户独立监听收件箱。支持 IDLE 时按事件更新，缺少支持或连接失败时回退至约 15 分钟轮询。应用退出后不会继续收发。
 - 统一收件箱合并各账户的收件箱。每页每账户 50 封，首次获取完整原文，命中缓存后只取标志。按账户和文件夹隔离 UID 与 UIDVALIDITY。远程搜索范围为当前文件夹的主题或发件人。
 - 移到废纸篓和归档需要服务器支持 UID MOVE 以及对应文件夹。不自动执行永久删除。移动到指定目录需先选择单个账户。
-- 邮件正文使用 DOMPurify 和沙箱 iframe。默认不加载外部图片或打开外链。附件按邮件内序号访问，支持常见位图预览和原生另存为。
+- 邮件正文使用 DOMPurify 和沙箱 iframe。点击链接会在系统浏览器中打开，仅允许网页和 mailto 地址，悬停可查看真实网址。
+- 图片默认隐藏，每封邮件需点击“显示图片”才会加载，切换邮件后恢复隐藏。加载远程图片会让发件人得知邮件已打开。仅支持 https 图片，不加载 CSS 背景图。附件按邮件内序号访问，支持常见位图预览和原生另存为。
 - 写信时一份本地草稿自动保存。发送前确认收件地址、账户及时间。定时任务包含附件快照，关机期间到期的任务在下次启动时执行。结果不确定的任务需手动核对，避免重复投递。
 - 快捷键：⌘ / Ctrl + N 写信，⌘ / Ctrl + F 搜索，⌘ / Ctrl + A 全选，上下键切换，Esc 清空选择。
 
@@ -44,7 +47,7 @@ cargo test --manifest-path src-tauri/Cargo.toml --locked
 cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
 ```
 
-前端 `src/settings`、`src/mail`、`src/compose` 以任务划分，`src/api.ts` 是原生命令入口。Rust 模块集中在 `src-tauri/src`。测试只使用本地数据，不访问个人邮箱。
+前端 `src/settings`、`src/mail`、`src/compose` 以任务划分，`src/api.ts` 是原生命令入口。Rust 模块集中在 `src-tauri/src`，其中 `window.rs` 管理链接和窗口导航，`mcp` 是独立于界面的命令入口。测试只使用本地数据，不访问个人邮箱。
 
 新增和移除前端依赖使用 `pnpm add` / `pnpm remove`。Rust 依赖在 src-tauri 下用 `cargo add` / `cargo remove`。Tauri 插件使用 `pnpm tauri add` / `pnpm tauri remove`。锁文件由工具生成。
 

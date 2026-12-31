@@ -10,16 +10,18 @@ use uuid::Uuid;
 
 #[tauri::command]
 pub async fn accounts(app: AppHandle) -> Reply<Vec<Account>> {
-    work(app, |db| {
-        let mut stmt = db
-            .prepare("SELECT profile FROM accounts ORDER BY rowid")
-            .map_err(db_error)?;
-        stmt.query_map([], |r| r.get::<_, String>(0))
-            .map_err(db_error)?
-            .map(|s| decode(&s.map_err(db_error)?))
-            .collect()
-    })
-    .await
+    work(app, |db| list(&db)).await
+}
+
+/// 全部已接入的邮箱。界面和 MCP 使用同一份配置。
+pub fn list(db: &rusqlite::Connection) -> Reply<Vec<Account>> {
+    let mut stmt = db
+        .prepare("SELECT profile FROM accounts ORDER BY rowid")
+        .map_err(db_error)?;
+    stmt.query_map([], |r| r.get::<_, String>(0))
+        .map_err(db_error)?
+        .map(|s| decode(&s.map_err(db_error)?))
+        .collect()
 }
 
 // 业务操作都从本地已验证的配置查找服务器，不允许前端把已保存的密码转发到新主机。
