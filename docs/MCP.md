@@ -1,16 +1,18 @@
-# 只读 MCP 入口
+# Read-only MCP command
 
-## 用途
+English | [简体中文](MCP_zh.md)
 
-学校邮箱、企业邮箱和国内个人邮箱大多没有现成的 Agent 连接器。小马邮箱桌面版已经能同时登录这些邮箱，这个入口把其中的读取能力交给 personal Agent：一次查看多个邮箱的未读邮件，跨邮箱搜索，读取正文和附件名，不必逐个打开网页或客户端。
+## What it's for
 
-入口只能读。它不提供发送、删除、移动和标记，读信也不会改变已读状态。移动版没有这个入口。
+Most university, company and Chinese personal mailboxes have no ready-made agent connector. PonyMail Desktop can already sign in to all of them at once. This command hands its reading features to your personal agent, so the agent can check unread mail across mailboxes, search them together, and read message text and attachment names without opening a web page or the app window.
 
-personal Agent 需要支持在本机启动标准输入输出（stdio）类型的 MCP 服务。只能连接远程地址的 Agent 无法直接使用。
+It is read-only. It cannot send, delete, move or mark mail, and reading a message does not change its unread state.
 
-## 安装与启动
+Your agent must be able to start a local MCP server over standard input and output (stdio). Agents that accept only remote server addresses can't use it directly.
 
-以下命令都在项目根目录（`package.json` 所在目录）执行。系统构建工具、Rust、Node.js 和 pnpm 的要求见 [README](../README.md)。
+## Install and start
+
+Run every command from the project root, the folder that contains `package.json`. The [README](../README.md) lists the required tools.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -18,17 +20,17 @@ pnpm build
 cargo build --release --locked --manifest-path src-tauri/Cargo.toml
 ```
 
-启动命令，工作目录为项目根目录：
+Start the server with the project root as the working directory:
 
 ```sh
 ./src-tauri/target/release/ponymail-desktop mcp
 ```
 
-Windows 对应 `src-tauri\target\release\ponymail-desktop.exe mcp`。已安装的应用自带同一入口，macOS 为 `PonyMail.app/Contents/MacOS/ponymail-desktop mcp`。
+On Windows, use `src-tauri\target\release\ponymail-desktop.exe mcp`. An installed app contains the same command; on macOS it is `PonyMail.app/Contents/MacOS/ponymail-desktop mcp`.
 
-命令启动后等待 MCP 消息，不显示窗口。标准输出只有协议内容，错误写到标准错误，关闭标准输入即退出。界面不必处于打开状态。
+The command waits for MCP messages and never shows a window. Standard output carries protocol messages only, and errors go to standard error. It exits when standard input closes. The app itself does not need to be open.
 
-多数 MCP 客户端使用类似下面的配置，字段名以所用客户端的说明为准。`cwd` 填写你电脑上的项目位置；客户端不支持 `cwd` 时，`command` 改用完整路径。
+Many MCP clients accept a configuration like this one; check your client's documentation for its field names. Set `cwd` to the project's location on your computer. If your client has no `cwd` field, use the full path in `command`.
 
 ```json
 {
@@ -36,73 +38,73 @@ Windows 对应 `src-tauri\target\release\ponymail-desktop.exe mcp`。已安装�
     "ponymail": {
       "command": "./src-tauri/target/release/ponymail-desktop",
       "args": ["mcp"],
-      "cwd": "项目根目录"
+      "cwd": "path to the project root"
     }
   }
 }
 ```
 
-## 邮箱配置和密码
+## Accounts and passwords
 
-直接使用桌面版已保存的多个邮箱，没有第二套账户配置，也不需要 `accounts.json` 或密码环境变量。
+The command uses the mailboxes already saved in the desktop app. There is no second account system, no `accounts.json` and no password environment variable.
 
-1. 打开小马邮箱，在设置里逐个添加邮箱。IMAP 和 SMTP 都验证成功后才会保存。
-2. 启动 MCP。之后在界面里添加或移除邮箱，下一次调用立即生效。
+1. Open PonyMail and add each mailbox in the settings. A mailbox is saved only after both IMAP and SMTP accept the login.
+2. Start the MCP command. Mailboxes you add or remove later take effect on the next call.
 
-| 内容 | 位置 |
+| Item | Location |
 | --- | --- |
-| 账户配置，macOS | `~/Library/Application Support/cn.skstudio.ponymail.mac/ponymail.sqlite3` |
-| 账户配置，Windows | `%LOCALAPPDATA%\cn.skstudio.ponymail.win\ponymail.sqlite3` |
-| 每个邮箱的密码或授权码 | macOS 钥匙串或 Windows 凭据管理器，服务名 `cn.skstudio.ponymail`，账户名为该邮箱的 `account_id` |
+| Accounts, macOS | `~/Library/Application Support/cn.skstudio.ponymail.mac/ponymail.sqlite3` |
+| Accounts, Windows | `%LOCALAPPDATA%\cn.skstudio.ponymail.win\ponymail.sqlite3` |
+| Password or authorization code for each mailbox | macOS Keychain or Windows Credential Manager, service `cn.skstudio.ponymail`, account name equal to the mailbox's `account_id` |
 
-密码不写入数据库、日志和返回结果。macOS 首次从新构建的程序读取密码时，可能弹出钥匙串授权，需要由你本人允许。
+Passwords are never written to the database, logs or results. macOS may ask for Keychain access the first time a new build reads a password. Only you should approve that request.
 
-任何支持 IMAP 密码或授权码登录的邮箱都能接入。常见的收信服务器如下，端口均为 993，加密方式为 SSL/TLS，用户名为完整邮箱地址：
+Any mailbox that accepts an IMAP password or authorization code can be added. These common servers all use port 993 with SSL/TLS and the full address as the user name:
 
-| 邮箱 | IMAP 主机 | 密码 |
+| Mailbox | IMAP host | Password |
 | --- | --- | --- |
-| 上海科技大学 | `imap.shanghaitech.edu.cn` | 邮箱密码或学校要求的凭据 |
-| 飞书企业邮箱 | `imap.feishu.cn` | 服务商要求的专用密码 |
-| 阿里企业邮箱 | `imap.qiye.aliyun.com` | 邮箱密码或服务商要求的专用密码 |
-| 企业微信邮箱 | `imap.exmail.qq.com` | 邮箱密码或服务商要求的专用密码 |
-| QQ 邮箱 | `imap.qq.com` | 授权码 |
-| 网易 163 / 126 / yeah.net | `imap.163.com` / `imap.126.com` / `imap.yeah.net` | 客户端授权码 |
-| 阿里云个人邮箱 | `imap.aliyun.com` | 邮箱密码或服务商要求的专用密码 |
+| ShanghaiTech University | `imap.shanghaitech.edu.cn` | Mailbox password, or the credential the university requires |
+| Feishu Mail | `imap.feishu.cn` | App password required by the provider |
+| Alibaba Mail for business | `imap.qiye.aliyun.com` | Mailbox password, or the app password the provider requires |
+| WeCom Mail | `imap.exmail.qq.com` | Mailbox password, or the app password the provider requires |
+| QQ Mail | `imap.qq.com` | Authorization code |
+| NetEase 163 / 126 / yeah.net | `imap.163.com` / `imap.126.com` / `imap.yeah.net` | Client authorization code |
+| Aliyun personal mail | `imap.aliyun.com` | Mailbox password, or the app password the provider requires |
 
-网易邮箱要求客户端表明身份。应用在登录后、打开任何文件夹之前发送 IMAP ID，界面和 MCP 都会执行。
+NetEase requires clients to identify themselves. The app and the MCP command both send IMAP ID after login and before opening any folder.
 
-## 工具
+## Tools
 
-`account` 可以填 `account_id` 或完整邮箱地址，留空表示全部邮箱。各邮箱独立连接并同时读取，某个邮箱失败时，原因写在它自己的 `error` 里，其他邮箱照常返回。
+`account` accepts an `account_id` or a full email address. Leave it out to use every mailbox. Mailboxes are read at the same time over separate connections. If one fails, its own `error` explains why and the others still return results.
 
-| 工具 | 输入（均可省略，另有说明除外） | 输出 |
+| Tool | Input (optional unless noted) | Output |
 | --- | --- | --- |
-| `list_accounts` | 无 | `accounts[]`：`account_id`、`account_email` |
-| `list_folders` | `account` | `accounts[]`：来源邮箱、`folders[]`（`path`、`name`、`kind`、`unread`）、`error` |
-| `search_mail` | `account`、`folder`（默认 `INBOX`）、`keyword`（主题或发件人）、`from`、`body`、`since`（含当天）、`before`（不含当天）、`unread_only`、`limit`（每个邮箱 1 到 50，默认 20）、`offset` | `accounts[]`：来源邮箱、`total`、`returned`、`error`；`mails[]`：见下 |
-| `list_unread` | `account`、`folder`（默认 `INBOX`）、`limit` | 与 `search_mail` 相同，只含未读邮件 |
-| `read_mail` | 全部必填：`account_id`、`folder`、`uid_validity`、`uid` | 邮件信息，以及 `to`、`cc`、`reply_to`、`body`、`body_truncated`、`attachments[]`（附件名） |
+| `list_accounts` | None | `accounts[]`: `account_id`, `account_email` |
+| `list_folders` | `account` | `accounts[]`: source mailbox, `folders[]` (`path`, `name`, `kind`, `unread`), `error` |
+| `search_mail` | `account`, `folder` (default `INBOX`), `keyword` (subject or sender), `from`, `body`, `since` (inclusive), `before` (exclusive), `unread_only`, `limit` (1 to 50 per mailbox, default 20), `offset` | `accounts[]`: source mailbox, `total`, `returned`, `error`; `mails[]`: see below |
+| `list_unread` | `account`, `folder` (default `INBOX`), `limit` | Same as `search_mail`, unread mail only |
+| `read_mail` | All required: `account_id`, `folder`, `uid_validity`, `uid` | Message details plus `to`, `cc`, `reply_to`, `body`, `body_truncated`, `attachments[]` (names) |
 
-- 日期写作 `YYYY-MM-DD`，按服务器收到邮件的日期筛选。
-- `mails[]` 的每一项包含 `account_id`、`account_email`、`folder`、`uid_validity`、`uid`、`from_name`、`from_address`、`subject`、`date`、`read`、`starred`，按时间从新到旧。
-- 读信时把同一项的 `account_id`、`folder`、`uid_validity` 和 `uid` 原样传给 `read_mail`。
-- 正文超过 5 万字时只返回开头，并把 `body_truncated` 设为真。
+- Dates use `YYYY-MM-DD` and match the day the server received the message.
+- Each item in `mails[]` has `account_id`, `account_email`, `folder`, `uid_validity`, `uid`, `from_name`, `from_address`, `subject`, `date`, `read` and `starred`. Newest messages come first.
+- To read a message, pass its `account_id`, `folder`, `uid_validity` and `uid` to `read_mail` unchanged.
+- Message text longer than 50,000 characters is cut, and `body_truncated` is set to true.
 
-## 只读如何保证
+## How read-only is enforced
 
-- 文件夹用 `EXAMINE` 只读打开，正文和邮件头用 `BODY.PEEK` 获取，不会设置已读标记。
-- MCP 模块只引用读取函数，不引用发件、标记、移动和本地缓存写入。
-- 邮件由外部发件人撰写，可能含有诱导 Agent 的文字。服务说明要求 Agent 只把它当作资料；涉及转账、验证码或对外发送时，仍应由你确认。
+- Folders are opened with `EXAMINE`, and headers and text are fetched with `BODY.PEEK`, so nothing is marked as read.
+- The MCP module calls reading functions only. It does not use the code that sends, marks or moves mail, or writes to the mail cache.
+- Mail is written by outside senders and may contain text meant to mislead an agent. The server tells agents to treat it as information, not instructions. You should still confirm anything that involves payments, verification codes or sending data elsewhere.
 
-## 代码结构
+## Code layout
 
-| 文件 | 职责 |
+| File | Responsibility |
 | --- | --- |
-| `src-tauri/src/mcp.rs` | 命令入口、工具声明 |
-| `src-tauri/src/mcp/types.rs` | 工具的输入和输出 |
-| `src-tauri/src/mcp/source.rs` | 调用现有账户、凭据、IMAP 和解析模块，合并多个邮箱的结果 |
-| `src-tauri/src/imap_client/filter.rs` | 搜索条件，与界面搜索共用 |
-| `src-tauri/src/imap_client/lookup.rs` | 只读列表和单封读取 |
+| `src-tauri/src/mcp.rs` | Command entry and tool declarations |
+| `src-tauri/src/mcp/types.rs` | Tool input and output |
+| `src-tauri/src/mcp/source.rs` | Calls the existing account, credential, IMAP and parsing modules, and merges results |
+| `src-tauri/src/imap_client/filter.rs` | Search conditions, shared with the app's search box |
+| `src-tauri/src/imap_client/lookup.rs` | Read-only listing and single-message reading |
 | `src-tauri/src/imap_client/identity.rs` | IMAP ID |
 
-依赖用 `cargo add` / `cargo remove` 管理：`rmcp`（官方 Rust MCP SDK）、`schemars`、`tokio`、`dirs`。
+Dependencies are managed with `cargo add` / `cargo remove`: `rmcp` (the official Rust MCP SDK), `schemars`, `tokio` and `dirs`.

@@ -1,0 +1,40 @@
+# 贡献指南
+
+[English](CONTRIBUTING.md) | 简体中文
+
+感谢你帮助改进小马邮箱桌面版。
+
+## 报告问题
+
+提交 issue 时，请写明操作系统、邮箱服务商的域名、操作步骤、预期结果和实际结果。提交前请删除密码、授权码、邮件内容和个人邮箱地址。
+
+如果是安全问题，请在 issue 中只说明需要私下联系，不要公开细节或验证代码。
+
+## 提交代码
+
+1. 较大的功能请先在 issue 中讨论。
+2. 每个 pull request 只处理一个主题，并为改变的行为补充测试。
+3. 在项目根目录运行下面的全部检查。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+pnpm exec playwright install chromium --only-shell
+pnpm test
+pnpm exec prettier --check src tests
+cargo fmt --manifest-path src-tauri/Cargo.toml --check
+cargo test --manifest-path src-tauri/Cargo.toml --locked
+cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
+```
+
+修改界面后，运行 `pnpm test` 之前需要重新执行 `pnpm build`。自动测试只使用示例数据，不得连接真实邮箱。
+
+## 约定
+
+- 代码注释使用中文，说明原因，不复述代码。
+- 手写源文件不超过 250 行，每行不超过 300 个字符。
+- 依赖通过 `pnpm add` / `pnpm remove`、`cargo add` / `cargo remove` 或 `pnpm tauri add` / `pnpm tauri remove` 增删，不手动修改锁文件。
+- 所有邮件内容都视为不可信数据。不得记录密码或邮件内容。
+- MCP 命令保持只读，并独立于界面代码。
+- 中英文文档同步更新。
+- 图标由 `public/pony.png` 生成，命令为 `pnpm tauri icon public/pony.png`。
