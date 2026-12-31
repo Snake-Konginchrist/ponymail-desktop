@@ -1,0 +1,197 @@
+/* 发件信息与正文共用同一条左基线。地址过长时让输入框内部滚动，不挤走操作按钮。 */
+.compose-envelope {
+  flex: none;
+}
+.compose-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 43px;
+  border-bottom: 1px solid var(--line);
+}
+.compose-line:focus-within {
+  border-color: var(--compose-blue);
+}
+.compose-line label {
+  width: 56px;
+  flex: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+.compose-line input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  padding-block: 8px;
+  outline: none;
+}
+.compose-window input::placeholder,
+.compose-editor:empty::before {
+  color: var(--muted);
+  opacity: 0.8;
+}
+.compose-window #compose-subject {
+  font-weight: 600;
+  font-size: 15px;
+}
+.compose-window #compose-subject::placeholder {
+  font-weight: 400;
+}
+.compose-sender {
+  display: flex;
+  position: relative;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+.compose-sender span,
+.compose-sender svg {
+  position: absolute;
+  pointer-events: none;
+}
+.compose-sender span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--compose-blue);
+  background: var(--compose-faint);
+}
+.compose-sender svg {
+  right: 4px;
+  color: var(--muted);
+}
+.compose-sender select {
+  appearance: none;
+  cursor: pointer;
+  min-width: 0;
+  border-radius: 6px;
+  text-overflow: ellipsis;
+  padding: 6px 24px 6px 32px;
+}
+.compose-sender select:hover {
+  color: var(--compose-blue);
+}
+.compose-sender option {
+  color: var(--ink);
+  background: var(--surface);
+}
+.compose-window .compose-add {
+  padding: 0 5px;
+  color: var(--muted);
+  min-height: 26px;
+}
+.compose-window .compose-add[aria-expanded="true"] {
+  color: var(--compose-blue);
+  background: var(--compose-faint);
+}
+.compose-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-width: 0;
+}
+.compose-format {
+  /* 长邮件滚动后仍可格式化当前选区，不遮住底部附件。 */
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  box-shadow: 0 0 0 5px var(--surface);
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin: 12px 0 6px;
+  padding: 4px;
+  background: var(--soft);
+  border-radius: 10px;
+}
+.compose-format button {
+  width: 31px;
+  min-height: 29px;
+  padding: 0;
+  border-radius: 6px;
+}
+.compose-format button:enabled:hover {
+  background: var(--surface);
+}
+.compose-format button[aria-pressed="true"] {
+  color: var(--compose-blue);
+  background: var(--surface);
+  box-shadow: 0 1px 4px #0c1b3512;
+}
+.compose-format .compose-sign-toggle {
+  width: auto;
+  padding: 0 9px;
+  font-size: 12px;
+  margin-left: auto;
+}
+.compose-editor,
+.compose-signature {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  line-height: 1.75;
+  font-size: 15px;
+}
+.compose-editor {
+  flex: 1 0 auto;
+  min-height: 150px;
+  padding: 7px 0 12px;
+  outline: none;
+  caret-color: var(--compose-blue);
+  cursor: text;
+}
+.compose-editor:empty::before {
+  content: "撰写邮件正文…";
+  pointer-events: none;
+}
+.compose-editor :is(ul, ol) {
+  padding-inline-start: 1.6em;
+  margin-block: 0.25em;
+}
+.compose-editor ul {
+  list-style: disc;
+}
+.compose-editor ol {
+  list-style: decimal;
+}
+.compose-editor a {
+  color: var(--compose-blue);
+  text-decoration: underline;
+  cursor: text;
+}
+.compose-editor :is(pre, code) {
+  white-space: pre-wrap;
+}
+.compose-editor blockquote {
+  color: var(--muted);
+  border-left: 3px solid var(--line);
+  margin: 10px 0;
+  padding-left: 14px;
+}
+.compose-signature {
+  color: var(--muted);
+  font-size: 13px;
+}
+.compose-signature::before {
+  content: "";
+  display: block;
+  width: 30px;
+  border-top: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+@media (max-width: 440px) {
+  .compose-line label {
+    width: 43px;
+  }
+  .compose-line {
+    gap: 3px;
+  }
+  .compose-format {
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+}

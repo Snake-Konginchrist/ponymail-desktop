@@ -1,0 +1,187 @@
+import type { Account } from "../models";
+
+// 表单必须区分「尚未选择」与 false（强制 STARTTLS），也不能把空端口转成 0。
+// 只有通过校验后才向外部提交具有数字端口、布尔加密标记的 Account。
+type Protocol = "imap" | "smtp";
+type ServerKey = `${Protocol}${"Host" | "Port" | "Tls"}`;
+type Servers = Pick<Account, ServerKey>;
+export type Draft = Omit<Account, ServerKey> & {
+  imapHost: string;
+  imapPort: string;
+  imapTls: boolean | "";
+  smtpHost: string;
+  smtpPort: string;
+  smtpTls: boolean | "";
+};
+
+export function draftFor(account?: Account): Draft {
+  if (account) {
+    return {
+      ...account,
+      imapPort: String(account.imapPort),
+      smtpPort: String(account.smtpPort),
+    };
+  }
+  return {
+    id: "",
+    email: "",
+    login: "",
+    name: "",
+    color: "#1466ea",
+    signature: "",
+    imapHost: "",
+    imapPort: "",
+    imapTls: "",
+    smtpHost: "",
+    smtpPort: "",
+    smtpTls: "",
+  };
+}
+
+// 仅对下方明确列出的域名提供本地预设，不查询网络、不猜测未知域名。
+function servers(
+  domain: string,
+  smtpTls = true,
+  imapHost = `imap.${domain}`,
+): Servers {
+  return {
+    imapHost,
+    imapPort: 993,
+    imapTls: true,
+    smtpHost: `smtp.${domain}`,
+    smtpPort: smtpTls ? 465 : 587,
+    smtpTls,
+  };
+}
+
+const outlook = servers("office365.com", false, "outlook.office365.com");
+const icloud = servers("mail.me.com", false);
+const presets = new Map<string, Servers>([
+  ["gmail.com", servers("gmail.com")],
+  ["qq.com", servers("qq.com")],
+  ["163.com", servers("163.com")],
+  ["126.com", servers("126.com")],
+  ["yahoo.com", servers("mail.yahoo.com")],
+  ["outlook.com", outlook],
+  ["hotmail.com", outlook],
+  ["live.com", outlook],
+  ["icloud.com", icloud],
+  ["me.com", icloud],
+  ["shanghaitech.edu.cn", servers("shanghaitech.edu.cn")],
+]);
+
+export function presetFor(email: string) {
+  const match = /^[^@\s]+@([^@\s]+)$/.exec(email.trim());
+  return match ? presets.get(match[1].toLowerCase()) : undefined;
+}
+
+// 只由用户点击按钮调用。逐项补空，不覆盖手填值、已有账户设置或登录用户名。
+export function fillBlanks(draft: Draft, preset: Servers): Draft {
+  return {
+    ...draft,
+    imapHost: draft.imapHost || preset.imapHost,
+    imapPort: draft.imapPort || String(preset.imapPort),
+    imapTls: draft.imapTls === "" ? preset.imapTls : draft.imapTls,
+    smtpHost: draft.smtpHost || preset.smtpHost,
+    smtpPort: draft.smtpPort || String(preset.smtpPort),
+    smtpTls: draft.smtpTls === "" ? preset.smtpTls : draft.smtpTls,
+  };
+}
+
+// 比较最终提交的连接参数，而非“曾编辑过”标志。改回原值即可继续沿用原密码。
+export function needsPassword(draft: Draft, original?: Account) {
+  return (
+    !original ||
+    // 后端把空登录名解析为完整邮箱，因此清空等于邮箱的登录名不算换账号。
+    (draft.login.trim() || draft.email.trim()) !==
+      (original.login || original.email) ||
+    (["imap", "smtp"] as const).some(
+      (p) =>
+        draft[`${p}Host`].trim() !== original[`${p}Host`] ||
+        Number(draft[`${p}Port`]) !== original[`${p}Port`] ||
+        draft[`${p}Tls`] !== original[`${p}Tls`],
+    )
+  );
+}
+
+function validHost(host: string) {
+  return (
+    host.length <= 253 &&
+    host
+      .split(".")
+      .every((part) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(part))
+  );
+}
+
+type Result =
+  { account: Account } | { field: keyof Draft | "password"; message: string };
+
+export function validate(
+  draft: Draft,
+  password: string,
+  accounts: Account[],
+  original?: Account,
+): Result {
+  const email = draft.email.trim();
+  const login = draft.login.trim();
+  const domain = email.split("@")[1];
+  if (!/^[^\s@<>]+@[^\s@]+\.[^\s@]+$/.test(email) || !validHost(domain)) {
+    return { field: "email", message: "请输入完整的邮箱地址。" };
+  }
+  if (
+    accounts.some(
+      (a) =>
+        a.id !== original?.id && a.email.toLowerCase() === email.toLowerCase(),
+    )
+  ) {
+    return { field: "email", message: "此邮箱已添加，请在账户列表中编辑。" };
+  }
+  if (/[\r\n\0]/.test(login)) {
+    return { field: "login", message: "登录用户名不能包含换行或空字符。" };
+  }
+  if (
+    (needsPassword(draft, original) || password.length > 0) &&
+    !password.trim()
+  ) {
+    return {
+      field: "password",
+      message: original
+        ? "请输入有效的应用密码，修改登录名或服务器后需重新验证。"
+        : "请输入应用密码或授权码。",
+    };
+  }
+  for (const p of ["imap", "smtp"] as const) {
+    const label = p.toUpperCase();
+    const port = draft[`${p}Port`];
+    if (!validHost(draft[`${p}Host`].trim())) {
+      return {
+        field: `${p}Host`,
+        message: `请输入有效的 ${label} 主机名，不包含协议或端口。`,
+      };
+    }
+    if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
+      return {
+        field: `${p}Port`,
+        message: `${label} 端口必须是 1 到 65535 之间的整数。`,
+      };
+    }
+    if (draft[`${p}Tls`] === "") {
+      return { field: `${p}Tls`, message: `请选择 ${label} 加密方式。` };
+    }
+  }
+  return {
+    account: {
+      ...draft,
+      email,
+      // 留空的登录名由后端回退到完整邮箱，不在前端将这个默认值写入账户。
+      login,
+      name: draft.name.trim(),
+      imapHost: draft.imapHost.trim(),
+      imapPort: Number(draft.imapPort),
+      imapTls: draft.imapTls === true,
+      smtpHost: draft.smtpHost.trim(),
+      smtpPort: Number(draft.smtpPort),
+      smtpTls: draft.smtpTls === true,
+    },
+  };
+}

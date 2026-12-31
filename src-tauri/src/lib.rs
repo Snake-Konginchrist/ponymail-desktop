@@ -1,0 +1,57 @@
+mod accounts;
+mod db;
+mod imap_client;
+mod inbox;
+mod mime;
+mod model;
+mod outbox;
+mod smtp;
+
+use tauri::{AppHandle, Manager};
+use tauri_plugin_notification::NotificationExt;
+
+/// 通知只展示未读计数提示，锁屏不显示主题和发件人。
+#[tauri::command]
+fn notify(app: AppHandle, title: String) -> Result<(), String> {
+    app.notification()
+        .builder()
+        .title("PonyMail")
+        .body(title)
+        .show()
+        .map_err(|_| "无法显示系统通知，请检查通知权限".into())
+}
+
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init())
+        .setup(|app| {
+            let dir = app.path().app_local_data_dir()?;
+            std::fs::create_dir_all(&dir)?;
+            let store = db::Store(dir.join("ponymail.sqlite3"));
+            store.init().map_err(std::io::Error::other)?;
+            outbox::start(store.clone()).map_err(std::io::Error::other)?;
+            app.manage(store);
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            accounts::accounts,
+            accounts::save_account,
+            accounts::remove_account,
+            accounts::folders,
+            accounts::watch_inbox,
+            inbox::cached,
+            inbox::sync,
+            inbox::apply,
+            inbox::detail,
+            inbox::attachment,
+            inbox::clear_cache,
+            outbox::load_draft,
+            outbox::save_draft,
+            outbox::send,
+            outbox::jobs,
+            outbox::cancel,
+            notify
+        ])
+        .run(tauri::generate_context!())
+        .expect("无法启动 PonyMail");
+}

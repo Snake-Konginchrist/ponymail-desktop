@@ -1,0 +1,193 @@
+/* 只给写信窗口和它的确认层套用控件样式，不影响主窗口和设置页。 */
+.compose-window,
+.compose-sheet {
+  --compose-blue: var(--accent, #1466ea);
+  --compose-faint: color-mix(in srgb, var(--compose-blue) 10%, transparent);
+  --compose-red: color-mix(in srgb, #ed4646 82%, var(--ink));
+  --compose-pad: clamp(14px, 3.6vw, 26px);
+  box-sizing: border-box;
+  padding: 0;
+  margin: auto;
+  inset: 0;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow:
+    0 24px 84px #08183433,
+    0 4px 16px #08183414;
+  font:
+    14px/1.5 "SF Pro Text",
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  text-align: left;
+  letter-spacing: normal;
+  user-select: text;
+}
+.compose-window[open] {
+  display: flex;
+  flex-direction: column;
+  width: 780px;
+  height: min(740px, 89dvh);
+  overflow: hidden;
+}
+.compose-window::backdrop,
+.compose-sheet::backdrop {
+  background: #0c1b353d;
+  backdrop-filter: blur(3px);
+}
+.compose-window *,
+.compose-sheet * {
+  box-sizing: border-box;
+}
+.compose-window :is(button, input, select),
+.compose-sheet :is(button, input) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  box-shadow: none;
+}
+.compose-window button,
+.compose-sheet button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+.compose-window svg {
+  flex: none;
+}
+.compose-window button:enabled:hover,
+.compose-sheet button:enabled:hover {
+  background: var(--soft);
+  color: var(--compose-blue);
+}
+.compose-window button:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+.compose-window .compose-icon {
+  width: 30px;
+  min-height: 30px;
+  padding: 0;
+  color: var(--muted);
+}
+.compose-window button:focus-visible,
+.compose-sheet button:focus-visible,
+.compose-sender select:focus-visible {
+  outline: 2px solid var(--compose-blue);
+  outline-offset: 1px;
+}
+.compose-window .compose-primary,
+.compose-sheet .compose-primary {
+  min-height: 35px;
+  padding: 0 18px;
+  background: var(--compose-blue);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 2px 5px var(--compose-faint);
+}
+.compose-window .compose-primary:enabled:hover,
+.compose-sheet .compose-primary:enabled:hover {
+  background: color-mix(in srgb, var(--compose-blue) 90%, #000);
+  color: #fff;
+}
+.compose-header,
+.compose-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(115deg, var(--surface), var(--soft));
+  padding: 12px calc(var(--compose-pad) - 6px) 12px var(--compose-pad);
+}
+.compose-header {
+  border-bottom: 1px solid var(--line);
+  color: var(--compose-blue);
+}
+.compose-header h2 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0;
+  white-space: nowrap;
+}
+.compose-status {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+.compose-status button {
+  color: var(--compose-red);
+  font-size: inherit;
+  padding: 0 2px;
+}
+.compose-scroll {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px var(--compose-pad) 16px;
+  scroll-padding: 50px 0 15px;
+}
+.compose-footer {
+  border-top: 1px solid var(--line);
+  padding: 13px var(--compose-pad) 13px calc(var(--compose-pad) - 10px);
+}
+.compose-footer small {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.compose-footer .compose-timed {
+  margin-left: auto;
+}
+@media (max-width: 560px), (max-height: 560px) {
+  .compose-window[open] {
+    max-height: calc(100dvh - 16px);
+    max-width: calc(100vw - 16px);
+    height: 100dvh;
+  }
+  .compose-header,
+  .compose-footer {
+    padding-block: 7px;
+    gap: 4px;
+  }
+  .compose-footer small {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  .compose-timed span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .compose-window[open],
+  .compose-sheet[open] {
+    animation: compose-enter 160ms ease-out;
+  }
+  @keyframes compose-enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.99);
+    }
+  }
+}

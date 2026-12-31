@@ -1,0 +1,144 @@
+/* 附件名可截断，大小和移除按钮始终保留；完整文件名可悬停查看。 */
+.compose-files {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.compose-files li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(100%, 250px);
+  padding: 4px 5px 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 12px;
+}
+.compose-files li > svg {
+  color: var(--compose-blue);
+}
+.compose-files span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.compose-files small {
+  color: var(--muted);
+  font-size: 11px;
+  flex: none;
+}
+.compose-files .compose-icon,
+.compose-error .compose-icon {
+  width: 22px;
+  min-height: 22px;
+  border-radius: 5px;
+}
+.compose-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 var(--compose-pad) 10px;
+  gap: 8px;
+  background: color-mix(in srgb, var(--compose-red) 8%, transparent);
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+.compose-error span {
+  overflow: auto;
+  max-height: 15dvh;
+}
+.compose-window [role="alert"],
+.compose-sheet .compose-danger {
+  color: var(--compose-red);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.compose-sheet {
+  width: 410px;
+  padding: 22px;
+  background: var(--surface);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.compose-sheet h3 {
+  margin: 0 0 14px;
+  font-weight: 600;
+  font-size: 17px;
+}
+.compose-sheet p {
+  font-size: 14px;
+  margin: 10px 0;
+  color: var(--muted);
+}
+.compose-summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 14px;
+  padding: 14px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+  font-size: 13px;
+}
+.compose-summary dt {
+  color: var(--muted);
+}
+.compose-summary dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.compose-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 15px;
+}
+.compose-input input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.compose-input input:focus {
+  outline: none;
+  border-color: var(--compose-blue);
+  box-shadow: 0 0 0 3px var(--compose-faint);
+}
+.compose-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  margin-top: 22px;
+}
+.compose-actions .compose-danger {
+  margin-right: auto;
+}
+.compose-sheet .compose-danger:enabled:hover {
+  color: var(--compose-red);
+  background: color-mix(in srgb, var(--compose-red) 10%, transparent);
+}
+@media (max-width: 390px) {
+  .compose-sheet {
+    padding: 16px;
+  }
+  .compose-actions {
+    gap: 4px;
+  }
+  .compose-actions button {
+    padding-inline: 9px;
+  }
+}
