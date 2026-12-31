@@ -33,4 +33,3 @@ gray. Keep golden amber irises. Warm cocoa brown postal cap with gold button. Wa
 contour lines, not blue. Use softer pastel aqua sky background like reference 2 full bleed. Keep image
 1's clean cel vector art, no text or letters. Do not copy any handwriting. Give 5% padding around pony.
 No border.
-
