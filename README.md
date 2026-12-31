@@ -56,8 +56,8 @@ It is also a complete mail client, so you can read, write and organize mail your
 
 Installers are published on the [Releases](https://github.com/Snake-Konginchrist/ponymail-desktop/releases) page.
 
-- **macOS:** download the `.dmg`, open it and drag Pony Mail to Applications.
-- **Windows:** download and run the `.exe` installer. You can choose the installer language and the install location.
+- **macOS:** download the `.dmg`, open it and drag Pony Mail to Applications. The app is not notarized, so macOS blocks it the first time: try to open it once, then select **Open Anyway** under **System Settings > Privacy & Security**.
+- **Windows:** download and run the `.exe` installer. You can choose the installer language and the install location. The installer is not signed; if SmartScreen shows a warning, select **More info**, then **Run anyway**.
 - **Linux:** use the `.deb` on Debian and Ubuntu, the `.rpm` on Fedora and similar systems, or the `.AppImage` elsewhere. Your desktop must provide a keyring service such as GNOME Keyring or KWallet.
 
 ### Add a mailbox

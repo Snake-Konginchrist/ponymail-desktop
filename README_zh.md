@@ -56,8 +56,8 @@
 
 安装包发布在 [Releases](https://github.com/Snake-Konginchrist/ponymail-desktop/releases) 页面。
 
-- **macOS：** 下载 `.dmg`，打开后把 Pony Mail 拖到“应用程序”。
-- **Windows：** 下载并运行 `.exe` 安装程序，可以选择安装语言和安装位置。
+- **macOS：** 下载 `.dmg`，打开后把 Pony Mail 拖到“应用程序”。安装包没有经过苹果公证，第一次打开会被拦下：先尝试打开一次，再到“系统设置 > 隐私与安全性”点“仍要打开”。
+- **Windows：** 下载并运行 `.exe` 安装程序，可以选择安装语言和安装位置。安装程序没有签名，如果 SmartScreen 弹出提示，点“更多信息”，再点“仍要运行”。
 - **Linux：** Debian 和 Ubuntu 使用 `.deb`，Fedora 等使用 `.rpm`，其他发行版可以用 `.AppImage`。需要桌面环境提供密钥环服务，例如 GNOME Keyring 或 KWallet。
 
 ### 添加邮箱
