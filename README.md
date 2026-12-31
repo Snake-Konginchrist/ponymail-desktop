@@ -2,7 +2,7 @@
 
 <h1 align="center">PonyMail Desktop</h1>
 
-<p align="center"><b>Every inbox in one place, for you and for your AI agent.</b></p>
+<p align="center"><b>Every inbox in one place, for you and for your personal agent.</b></p>
 
 <p align="center">English | <a href="README_zh.md">简体中文</a></p>
 
@@ -15,11 +15,11 @@
 
 ![PonyMail unified inbox, shown with sample mail](docs/images/inbox.png)
 
-School mail, work mail and personal mail usually live in different apps and web pages, and most AI agents can reach none of them. PonyMail Desktop signs in to all of them over standard IMAP and SMTP, shows them in one inbox, and lets an agent on your computer read them through a built-in [MCP](https://modelcontextprotocol.io) command.
+School mail, work mail and personal mail usually live in different apps and web pages, and most personal agents can reach none of them. PonyMail Desktop signs in to all of them over standard IMAP and SMTP, shows them in one inbox, and lets an agent on your computer read them through a built-in [MCP](https://modelcontextprotocol.io) command.
 
 ## Why PonyMail
 
-- **Your agent can read every mailbox, and only read.** One command lets an MCP client check unread mail across all accounts, search them together and open a message. There is no tool for sending, deleting, moving or marking mail, and reading never changes the unread state.
+- **Your personal agent can read every mailbox, and only read.** One command lets an MCP client check unread mail across all accounts, search them together and open a message. There is no tool for sending, deleting, moving or marking mail, and reading never changes the unread state.
 - **Works where ready-made connectors don't.** Any mailbox that accepts an IMAP password or app password can be added, including university, company, QQ, NetEase 163/126/yeah.net and Aliyun mail.
 - **No PonyMail server.** The app connects straight to your mail providers. Passwords stay in the macOS Keychain or Windows Credential Manager, and mail is cached on your computer.
 - **Careful with untrusted mail.** Messages render in a sandbox without scripts or forms. Images stay hidden until you ask for them, so senders can't quietly learn that you opened a message. Links open in your browser and show their real address on hover.
@@ -32,11 +32,15 @@ School mail, work mail and personal mail usually live in different apps and web 
 - New mail through IMAP IDLE, with polling when a server doesn't support it
 - Compose with attachments, signatures, an autosaved draft and scheduled sending
 - Light and dark themes, system notifications
-- Read-only MCP command for local AI agents
+- Read-only MCP command for personal agents
 
 The interface is currently in Simplified Chinese.
 
-## Connect an AI agent
+## Connect your personal agent
+
+PonyMail is built to be the mailbox side of a personal agent. It is meant for assistants such as OpenAI Dots, Claude Duet, Gemini Agent, Grok Bot, Meta Muse, ByteDance Xiaodou (小豆), Alibaba Qwen Go! (千问Go!), Ant Group Lingguang (灵光), JD JoyAI, Tencent Xiaoyuan (小元), WeChat Xiaowei (小微) and Meituan Xiaomei (小美), as well as any other MCP client.
+
+The agent must be able to start a local stdio MCP server. Support differs between products and versions, and we haven't tested each one, so check your agent's MCP settings first.
 
 Add your mailboxes in the app, build it once, and point any MCP client that supports local stdio servers at this command:
 
@@ -44,7 +48,7 @@ Add your mailboxes in the app, build it once, and point any MCP client that supp
 ./src-tauri/target/release/ponymail-desktop mcp
 ```
 
-Then ask things like "What's unread across all my mailboxes?" or "Find the message from the registrar last week." The [MCP guide](docs/MCP.md) covers client configuration, the five tools and where credentials are kept.
+Then ask things like "What's unread across all my mailboxes?" or "Find the message from the registrar last week." Mail your agent reads is handled under that agent's own privacy terms. The [MCP guide](docs/MCP.md) covers client configuration, the five tools and where credentials are kept.
 
 ## Get started
 
