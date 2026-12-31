@@ -3,6 +3,7 @@ use crate::{
     db::*,
     imap_client, mime,
     model::{Detail, RawMail, Summary},
+    secret,
 };
 use rusqlite::{Connection, params};
 use std::collections::{BTreeMap, HashMap};
@@ -41,8 +42,14 @@ pub async fn sync(
     work(app, move |mut db| {
         let account = profile(&db, &id)?;
         let keys = cache::keys(&db, &id, &folder)?;
-        let (validity, rows) =
-            imap_client::fetch(&account, &password(&id)?, &folder, &query, offset, &keys)?;
+        let (validity, rows) = imap_client::fetch(
+            &account,
+            &secret::load(&account)?,
+            &folder,
+            &query,
+            offset,
+            &keys,
+        )?;
         if encode(&profile(&db, &id)?)? != encode(&account)? {
             return Err("账户已变更，请刷新".into());
         }
@@ -118,9 +125,10 @@ pub async fn apply(
         }
         for ((account, folder, validity), items) in groups {
             let uids: Vec<_> = items.iter().map(|item| item.1).collect();
+            let profile = profile(&db, &account)?;
             imap_client::apply(
-                &profile(&db, &account)?,
-                &password(&account)?,
+                &profile,
+                &secret::load(&profile)?,
                 &folder,
                 validity,
                 &uids,

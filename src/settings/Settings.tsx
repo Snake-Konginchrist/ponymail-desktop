@@ -11,7 +11,11 @@ export interface SettingsProps {
   accounts: Account[];
   firstRun: boolean;
   onClose: () => void;
-  onSave: (account: Account, password: string) => Promise<void>;
+  onSave: (
+    account: Account,
+    password: string,
+    proxyPassword: string,
+  ) => Promise<void>;
   onRemove: (account: Account) => Promise<void>;
   onClear: () => Promise<void>;
   theme: string;
@@ -154,9 +158,9 @@ export default function Settings(props: SettingsProps) {
             accounts={props.accounts}
             busy={busy}
             setError={setError}
-            save={(account, password) =>
+            save={(account, password, proxyPassword) =>
               run(
-                () => props.onSave(account, password),
+                () => props.onSave(account, password, proxyPassword),
                 page.original ? "账户已保存" : "账户已添加",
               )
             }

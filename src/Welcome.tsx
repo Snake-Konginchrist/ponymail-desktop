@@ -9,7 +9,7 @@ import "./welcome.css";
 export default function Welcome({
   save,
 }: {
-  save: (a: Account, password: string) => Promise<void>;
+  save: (a: Account, password: string, proxyPassword: string) => Promise<void>;
 }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -45,10 +45,10 @@ export default function Welcome({
             accounts={[]}
             busy={busy}
             setError={setError}
-            save={async (a, p) => {
+            save={async (a, p, proxyPassword) => {
               setBusy(true);
               try {
-                await save(a, p);
+                await save(a, p, proxyPassword);
               } catch (e) {
                 setError(String(e));
               } finally {

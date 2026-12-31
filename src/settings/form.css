@@ -101,6 +101,17 @@
   border-block: 1px solid var(--line);
   padding-block: 11px 14px;
 }
+.pm-settings-proxy {
+  display: grid;
+  gap: 10px;
+}
+.pm-settings-proxy .pm-settings-caption {
+  margin-bottom: 0;
+}
+:is(.pm-settings-servers, .pm-settings-proxy) .pm-settings-caption select {
+  width: auto;
+  margin-left: auto;
+}
 .pm-settings-protocol {
   grid-template-columns: minmax(0, 1fr) 74px 142px;
 }

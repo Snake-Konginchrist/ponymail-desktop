@@ -1,7 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import type { Account } from "../models";
-import { draftFor, needsPassword, validate, type Draft } from "./account";
+import {
+  draftFor,
+  needsPassword,
+  needsProxyPassword,
+  validate,
+  type Draft,
+} from "./account";
+import ProxyFields from "./ProxyFields";
 import ServerFields from "./ServerFields";
 
 interface Props {
@@ -10,7 +17,11 @@ interface Props {
   accounts: Account[];
   busy: boolean;
   setError: (message: string) => void;
-  save: (account: Account, password: string) => Promise<void>;
+  save: (
+    account: Account,
+    password: string,
+    proxyPassword: string,
+  ) => Promise<void>;
 }
 
 export default function AccountForm({
@@ -24,6 +35,7 @@ export default function AccountForm({
   const [draft, setDraft] = useState(() => draftFor(original));
   // 密码只在当前表单生命周期内存在，绝不合并进账户对象，也不读取已保存的密码。
   const [password, setPassword] = useState("");
+  const [proxyPassword, setProxyPassword] = useState("");
   const [visible, setVisible] = useState(false);
   const required = needsPassword(draft, original);
 
@@ -35,7 +47,7 @@ export default function AccountForm({
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    const result = validate(draft, password, accounts, original);
+    const result = validate(draft, password, proxyPassword, accounts, original);
     if ("message" in result) {
       setError(result.message);
       // 小窗中错误字段可能在滚动区域之外，聚焦后由浏览器滚动至该输入框。
@@ -44,7 +56,9 @@ export default function AccountForm({
       return;
     }
     // 空字符串表示不修改原密码；不能裁剪真实密码中的空格。
-    void save(result.account, password);
+    // 没有用户名时代理密码没有意义，不提交残留的输入。
+    const { enabled, user } = result.account.proxy;
+    void save(result.account, password, enabled && user ? proxyPassword : "");
   }
 
   return (
@@ -110,6 +124,17 @@ export default function AccountForm({
         </div>
 
         <ServerFields draft={draft} update={update} />
+
+        <ProxyFields
+          draft={draft}
+          update={update}
+          password={proxyPassword}
+          setPassword={(value) => {
+            setError("");
+            setProxyPassword(value);
+          }}
+          required={needsProxyPassword(draft, original)}
+        />
 
         <div className="pm-settings-profile">
           <label>

@@ -1,7 +1,9 @@
 use crate::{
     db::*,
     imap_client,
-    model::{Account, Folder},
+    model::{Account, Folder, Proxy},
+    proxy,
+    secret::{self, Secret},
     smtp,
 };
 use rusqlite::params;
@@ -37,7 +39,12 @@ fn same_connection(a: &Account, b: &Account) -> bool {
 }
 
 #[tauri::command]
-pub async fn save_account(app: AppHandle, mut account: Account, password: String) -> Reply<()> {
+pub async fn save_account(
+    app: AppHandle,
+    mut account: Account,
+    password: String,
+    proxy_password: String,
+) -> Reply<()> {
     work(app, move |mut db| {
         if account.login.trim().is_empty() {
             account.login = account.email.clone();
@@ -53,9 +60,18 @@ pub async fn save_account(app: AppHandle, mut account: Account, password: String
         if changed && password.is_empty() {
             return Err("修改服务器或登录信息时请重新输入密码".into());
         }
+        let before = old.as_ref().map(|a| &a.proxy);
+        let secret = Secret {
+            password: password.clone(),
+            proxy: proxy_secret(before, &account, &proxy_password)?,
+        };
         if !password.is_empty() {
-            imap_client::verify(&account, &password)?;
+            imap_client::verify(&account, &secret)?;
             smtp::verify(&account, &password)?;
+        } else if route_changed(before, &account.proxy) || !secret.proxy.is_empty() {
+            // 只改代理时沿用已保存的邮箱密码。加密在本机与邮箱服务器之间完成，代理拿不到它。
+            let password = crate::db::password(&account.id)?;
+            imap_client::verify(&account, &Secret { password, ..secret })?;
         }
         let tx = db.transaction().map_err(db_error)?;
         if !adding && changed {
@@ -77,6 +93,11 @@ pub async fn save_account(app: AppHandle, mut account: Account, password: String
         {
             return Err("账户已移除".into());
         }
+        if !account.proxy.user.is_empty() && !proxy_password.is_empty() {
+            secret::save_proxy(&account.id, &proxy_password)?;
+        } else if !before.is_some_and(|p| p.same_target(&account.proxy)) {
+            secret::remove_proxy(&account.id)?;
+        }
         if !password.is_empty() {
             let entry = credential(&account.id)?;
             entry
@@ -85,6 +106,7 @@ pub async fn save_account(app: AppHandle, mut account: Account, password: String
             if let Err(e) = tx.commit() {
                 if adding {
                     let _ = entry.delete_credential();
+                    let _ = secret::remove_proxy(&account.id);
                 }
                 return Err(db_error(e));
             }
@@ -94,6 +116,32 @@ pub async fn save_account(app: AppHandle, mut account: Account, password: String
         }
     })
     .await
+}
+
+/// 决定本次使用的代理密码。地址或用户名改变后必须重新输入，
+/// 否则已保存的密码会被发送给另一台代理服务器。
+fn proxy_secret(before: Option<&Proxy>, account: &Account, typed: &str) -> Reply<String> {
+    if account.proxy.enabled {
+        proxy::check(&account.proxy)?;
+    }
+    if !account.proxy.needs_password() {
+        return Ok(String::new());
+    }
+    if !typed.is_empty() {
+        return Ok(typed.into());
+    }
+    if before.is_some_and(|p| p.same_target(&account.proxy)) {
+        return secret::proxy(&account.id);
+    }
+    Err("请输入代理密码。修改代理地址或用户名后需要重新输入".into())
+}
+
+/// 实际连接路径是否改变。代理一直关闭时，修改其中的地址不影响连接。
+fn route_changed(before: Option<&Proxy>, after: &Proxy) -> bool {
+    match before.filter(|p| p.enabled) {
+        Some(before) => before != after,
+        None => after.enabled,
+    }
 }
 
 fn guard_jobs(db: &rusqlite::Connection, id: &str) -> Reply<()> {
@@ -116,6 +164,7 @@ pub async fn remove_account(app: AppHandle, id: String) -> Reply<()> {
         guard_jobs(&tx, &id)?;
         tx.execute("DELETE FROM accounts WHERE id=?", [&id])
             .map_err(db_error)?;
+        secret::remove_proxy(&id)?;
         match credential(&id)?.delete_credential() {
             Ok(()) | Err(keyring::Error::NoEntry) => tx.commit().map_err(db_error),
             Err(_) => Err("无法从系统凭据管理器移除密码".into()),
@@ -127,7 +176,8 @@ pub async fn remove_account(app: AppHandle, id: String) -> Reply<()> {
 #[tauri::command]
 pub async fn folders(app: AppHandle, id: String) -> Reply<Vec<Folder>> {
     work(app, move |db| {
-        imap_client::folders(&profile(&db, &id)?, &password(&id)?)
+        let account = profile(&db, &id)?;
+        imap_client::folders(&account, &secret::load(&account)?)
     })
     .await
 }
@@ -136,10 +186,63 @@ pub async fn folders(app: AppHandle, id: String) -> Reply<Vec<Folder>> {
 pub async fn watch_inbox(app: AppHandle, id: String) -> Reply<bool> {
     work(app, move |db| {
         let account = profile(&db, &id)?;
-        let secret = password(&id)?;
+        let secret = secret::load(&account)?;
         // IDLE 最多等待十五分钟，不应在等待期间占用 SQLite 文件句柄。
         drop(db);
         imap_client::wait_for_change(&account, &secret)
     })
     .await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn account(enabled: bool, host: &str, user: &str) -> Account {
+        let json = serde_json::json!({
+            "id": "x", "email": "a@example.org", "login": "a", "name": "", "imapHost": "i",
+            "imapPort": 993, "imapTls": true, "smtpHost": "s", "smtpPort": 465, "smtpTls": true,
+            "signature": "", "color": "",
+            "proxy": { "enabled": enabled, "kind": "http", "host": host, "port": 8080, "user": user }
+        });
+        serde_json::from_value(json).unwrap()
+    }
+
+    #[test]
+    fn accounts_saved_before_proxies_connect_directly() {
+        let mut json = serde_json::to_value(account(true, "p", "u")).unwrap();
+        json.as_object_mut().unwrap().remove("proxy");
+        let old: Account = serde_json::from_value(json).unwrap();
+        assert!(!old.proxy.enabled);
+    }
+
+    #[test]
+    fn a_new_proxy_never_receives_the_saved_password() {
+        let before = account(true, "old", "u").proxy;
+        for after in [account(true, "new", "u"), account(true, "old", "other")] {
+            assert!(proxy_secret(Some(&before), &after, "").is_err());
+            assert_eq!(
+                proxy_secret(Some(&before), &after, "typed").unwrap(),
+                "typed"
+            );
+        }
+        assert!(proxy_secret(None, &account(true, "p", "u"), "").is_err());
+        // 不需要密码的情况不读取系统凭据。
+        assert_eq!(proxy_secret(None, &account(true, "p", ""), "").unwrap(), "");
+        assert_eq!(
+            proxy_secret(None, &account(false, "", "u"), "").unwrap(),
+            ""
+        );
+        assert!(proxy_secret(None, &account(true, "", ""), "").is_err());
+    }
+
+    #[test]
+    fn only_a_changed_route_is_verified_again() {
+        let (on, off) = (account(true, "p", "").proxy, account(false, "p", "").proxy);
+        assert!(route_changed(Some(&off), &on) && route_changed(Some(&on), &off));
+        assert!(route_changed(Some(&on), &account(true, "q", "").proxy));
+        assert!(route_changed(None, &on));
+        assert!(!route_changed(Some(&on), &on) && !route_changed(None, &off));
+        assert!(!route_changed(Some(&off), &account(false, "q", "").proxy));
+    }
 }

@@ -1,11 +1,18 @@
 mod accounts;
+pub mod cli;
 mod db;
 mod imap_client;
 mod inbox;
-pub mod mcp;
+mod mcp;
 mod mime;
 mod model;
 mod outbox;
+mod proxy;
+mod readonly;
+mod secret;
+mod service;
+#[cfg(target_os = "macos")]
+mod shortcut;
 mod smtp;
 mod window;
 
@@ -23,13 +30,22 @@ fn notify(app: AppHandle, title: String) -> Result<(), String> {
         .map_err(|_| "无法显示系统通知，请检查通知权限".into())
 }
 
-/// 应用标识决定数据目录，界面和 MCP 必须读取同一份配置。
+/// 应用标识决定数据目录，界面、MCP 和命令行必须读取同一份配置。
 fn context() -> tauri::Context {
     tauri::generate_context!()
 }
 
+/// 不启动界面时使用的数据目录，规则和 Tauri 的 app_local_data_dir 一致。
+fn data_dir() -> Result<std::path::PathBuf, String> {
+    let dir = dirs::data_local_dir().ok_or("无法确定本机应用数据目录")?;
+    Ok(dir.join(&context().config().identifier))
+}
+
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "macos")]
+    let builder = builder.menu(shortcut::menu).on_menu_event(shortcut::handle);
+    builder
         .plugin(tauri_plugin_notification::init())
         .setup(|app| {
             let dir = app.path().app_local_data_dir()?;

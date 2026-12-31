@@ -1,7 +1,7 @@
 //! 将预置的服务端响应交给真实 imap 客户端解析，同时记录实际写出的命令。
 //! 无套接字、无外部账户、无等待，不依赖 imap 的可选测试特性。
 use super::*;
-use crate::imap_client::{READ_TIMEOUT, timed_client};
+use crate::imap_client::{READ_TIMEOUT, connect::timed};
 use imap::{Client, Connection, extensions::idle::SetReadTimeout};
 use std::{
     io::{self, Cursor, Read, Write},
@@ -70,7 +70,7 @@ pub(in crate::imap_client) fn login(script: &str) -> (MailSession, Arc<Mutex<Tra
     });
     let mut client = Client::new(stream);
     client.greeting_read = true;
-    let client = timed_client(client).unwrap();
+    let client = timed(client).unwrap();
     assert!(client.greeting_read);
     let session = client.login("local", "test").unwrap();
     (session, trace)

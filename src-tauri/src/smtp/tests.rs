@@ -22,6 +22,7 @@ fn account() -> Account {
         smtp_tls: true,
         signature: "不应自动追加".into(),
         color: String::new(),
+        proxy: Default::default(),
     }
 }
 

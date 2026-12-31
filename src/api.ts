@@ -6,8 +6,8 @@ export const saveDraft = (draft: Draft | null) =>
   invoke<void>("save_draft", { draft });
 export const api = {
   accounts: () => invoke<Account[]>("accounts"),
-  save: (account: Account, password: string) =>
-    invoke<void>("save_account", { account, password }),
+  save: (account: Account, password: string, proxyPassword: string) =>
+    invoke<void>("save_account", { account, password, proxyPassword }),
   remove: (id: string) => invoke<void>("remove_account", { id }),
   watch: (id: string) => invoke<boolean>("watch_inbox", { id }),
   folders: (id: string) => invoke<Folder[]>("folders", { id }),

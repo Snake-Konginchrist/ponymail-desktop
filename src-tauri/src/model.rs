@@ -16,6 +16,43 @@ pub struct Account {
     pub smtp_tls: bool,
     pub signature: String,
     pub color: String,
+    /// 旧版本保存的账户没有这一项，按不使用代理处理。
+    #[serde(default)]
+    pub proxy: Proxy,
+}
+
+/// 每个账户独立的收信代理。关闭时保留已填写的地址，方便再次启用。
+/// 代理密码保存在系统凭据中，不属于这里。
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Proxy {
+    pub enabled: bool,
+    pub kind: ProxyKind,
+    pub host: String,
+    pub port: u16,
+    pub user: String,
+}
+
+#[derive(Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ProxyKind {
+    Http,
+    #[default]
+    Socks5,
+}
+
+impl Proxy {
+    pub fn needs_password(&self) -> bool {
+        self.enabled && !self.user.is_empty()
+    }
+
+    /// 代理密码只属于这个地址和用户名，任何一项改变后都不能沿用。
+    pub fn same_target(&self, other: &Self) -> bool {
+        self.kind == other.kind
+            && self.host == other.host
+            && self.port == other.port
+            && self.user == other.user
+    }
 }
 
 #[derive(Serialize, Deserialize)]

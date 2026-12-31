@@ -1,17 +1,20 @@
-import type { Account } from "../models";
+import type { Account, Proxy } from "../models";
+import catalog from "./providers.json";
 
 // 表单必须区分「尚未选择」与 false（强制 STARTTLS），也不能把空端口转成 0。
 // 只有通过校验后才向外部提交具有数字端口、布尔加密标记的 Account。
 type Protocol = "imap" | "smtp";
 type ServerKey = `${Protocol}${"Host" | "Port" | "Tls"}`;
 type Servers = Pick<Account, ServerKey>;
-export type Draft = Omit<Account, ServerKey> & {
+export type ProxyDraft = Omit<Proxy, "port"> & { port: string };
+export type Draft = Omit<Account, ServerKey | "proxy"> & {
   imapHost: string;
   imapPort: string;
   imapTls: boolean | "";
   smtpHost: string;
   smtpPort: string;
   smtpTls: boolean | "";
+  proxy: ProxyDraft;
 };
 
 export function draftFor(account?: Account): Draft {
@@ -20,6 +23,11 @@ export function draftFor(account?: Account): Draft {
       ...account,
       imapPort: String(account.imapPort),
       smtpPort: String(account.smtpPort),
+      proxy: {
+        ...account.proxy,
+        // 0 表示从未填写。
+        port: account.proxy.port ? String(account.proxy.port) : "",
+      },
     };
   }
   return {
@@ -35,44 +43,41 @@ export function draftFor(account?: Account): Draft {
     smtpHost: "",
     smtpPort: "",
     smtpTls: "",
+    proxy: { enabled: false, kind: "socks5", host: "", port: "", user: "" },
   };
 }
 
-// 仅对下方明确列出的域名提供本地预设，不查询网络、不猜测未知域名。
-function servers(
-  domain: string,
-  smtpTls = true,
-  imapHost = `imap.${domain}`,
-): Servers {
-  return {
-    imapHost,
-    imapPort: 993,
-    imapTls: true,
-    smtpHost: `smtp.${domain}`,
-    smtpPort: smtpTls ? 465 : 587,
-    smtpTls,
-  };
+// 服务商信息只在 providers.json 中维护，不查询网络、不猜测未知域名。
+// domains 为空表示企业邮箱：各公司使用自己的域名，只能由用户在表单中选择。
+interface Provider {
+  name: string;
+  domains: string[];
+  servers: Servers;
 }
-
-const outlook = servers("office365.com", false, "outlook.office365.com");
-const icloud = servers("mail.me.com", false);
-const presets = new Map<string, Servers>([
-  ["gmail.com", servers("gmail.com")],
-  ["qq.com", servers("qq.com")],
-  ["163.com", servers("163.com")],
-  ["126.com", servers("126.com")],
-  ["yahoo.com", servers("mail.yahoo.com")],
-  ["outlook.com", outlook],
-  ["hotmail.com", outlook],
-  ["live.com", outlook],
-  ["icloud.com", icloud],
-  ["me.com", icloud],
-  ["shanghaitech.edu.cn", servers("shanghaitech.edu.cn")],
-]);
+export const providers: Provider[] = catalog;
 
 export function presetFor(email: string) {
-  const match = /^[^@\s]+@([^@\s]+)$/.exec(email.trim());
-  return match ? presets.get(match[1].toLowerCase()) : undefined;
+  const domain = /^[^@\s]+@([^@\s]+)$/.exec(email.trim())?.[1].toLowerCase();
+  if (!domain) return undefined;
+  return providers.find((p) => p.domains.includes(domain))?.servers;
+}
+
+// 从当前填写内容反推所选服务商。手动改过任何一项后不再显示为该服务商。
+export function providerOf(draft: Draft) {
+  return providers.find(({ servers }) =>
+    (Object.keys(servers) as ServerKey[]).every(
+      (key) => String(draft[key]) === String(servers[key]),
+    ),
+  );
+}
+
+// 选择服务商是明确的整体设置，因此会覆盖已填写的服务器。
+export function serverFields(servers: Servers): Partial<Draft> {
+  return {
+    ...servers,
+    imapPort: String(servers.imapPort),
+    smtpPort: String(servers.smtpPort),
+  };
 }
 
 // 只由用户点击按钮调用。逐项补空，不覆盖手填值、已有账户设置或登录用户名。
@@ -104,6 +109,22 @@ export function needsPassword(draft: Draft, original?: Account) {
   );
 }
 
+// 代理密码只属于原来的地址和用户名，改动后必须重新输入，与后端规则一致。
+export function needsProxyPassword({ proxy }: Draft, original?: Account) {
+  const old = original?.proxy;
+  return (
+    proxy.enabled &&
+    !!proxy.user.trim() &&
+    !(
+      old &&
+      old.kind === proxy.kind &&
+      old.host === proxy.host.trim() &&
+      old.port === Number(proxy.port) &&
+      old.user === proxy.user.trim()
+    )
+  );
+}
+
 function validHost(host: string) {
   return (
     host.length <= 253 &&
@@ -114,11 +135,26 @@ function validHost(host: string) {
 }
 
 type Result =
-  { account: Account } | { field: keyof Draft | "password"; message: string };
+  | { account: Account }
+  | {
+      field:
+        | keyof Draft
+        | "password"
+        | "proxyHost"
+        | "proxyPort"
+        | "proxyUser"
+        | "proxyPassword";
+      message: string;
+    };
+
+function validPort(port: string) {
+  return /^\d+$/.test(port) && Number(port) >= 1 && Number(port) <= 65535;
+}
 
 export function validate(
   draft: Draft,
   password: string,
+  proxyPassword: string,
   accounts: Account[],
   original?: Account,
 ): Result {
@@ -159,7 +195,7 @@ export function validate(
         message: `请输入有效的 ${label} 主机名，不包含协议或端口。`,
       };
     }
-    if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
+    if (!validPort(port)) {
       return {
         field: `${p}Port`,
         message: `${label} 端口必须是 1 到 65535 之间的整数。`,
@@ -167,6 +203,31 @@ export function validate(
     }
     if (draft[`${p}Tls`] === "") {
       return { field: `${p}Tls`, message: `请选择 ${label} 加密方式。` };
+    }
+  }
+  const { proxy } = draft;
+  const proxyUser = proxy.user.trim();
+  if (proxy.enabled) {
+    if (!validHost(proxy.host.trim())) {
+      return {
+        field: "proxyHost",
+        message: "请输入有效的代理地址，不包含协议或端口。",
+      };
+    }
+    if (!validPort(proxy.port)) {
+      return {
+        field: "proxyPort",
+        message: "代理端口必须是 1 到 65535 之间的整数。",
+      };
+    }
+    if (proxy.kind === "http" && proxyUser.includes(":")) {
+      return {
+        field: "proxyUser",
+        message: "HTTP 代理的用户名不能包含冒号。",
+      };
+    }
+    if (needsProxyPassword(draft, original) && !proxyPassword) {
+      return { field: "proxyPassword", message: "请输入代理密码。" };
     }
   }
   return {
@@ -182,6 +243,13 @@ export function validate(
       smtpHost: draft.smtpHost.trim(),
       smtpPort: Number(draft.smtpPort),
       smtpTls: draft.smtpTls === true,
+      proxy: {
+        ...proxy,
+        host: proxy.host.trim(),
+        user: proxyUser,
+        // 关闭代理时端口可能没有填写或填写有误，不影响保存账户。
+        port: validPort(proxy.port) ? Number(proxy.port) : 0,
+      },
     },
   };
 }

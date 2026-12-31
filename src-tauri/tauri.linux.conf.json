@@ -1,0 +1,14 @@
+{
+  "identifier": "cn.skstudio.ponymail.linux",
+  "bundle": {
+    "category": "Email",
+    "linux": {
+      "deb": {
+        "files": { "/usr/bin/ponymail": "linux/ponymail" }
+      },
+      "rpm": {
+        "files": { "/usr/bin/ponymail": "linux/ponymail" }
+      }
+    }
+  }
+}

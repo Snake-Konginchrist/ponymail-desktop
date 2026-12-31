@@ -44,9 +44,9 @@ function App() {
     const timer = setTimeout(() => setMessage(""), 4000);
     return () => clearTimeout(timer);
   }, [message]);
-  async function save(a: Account, p: string) {
+  async function save(a: Account, p: string, proxyPassword: string) {
     if (!isTauri()) throw Error("请在 PonyMail 桌面应用中登录");
-    await api.save(a, p);
+    await api.save(a, p, proxyPassword);
     await reload();
   }
   // 只有一个正在编辑的本地草稿，绝不让新回复静默覆盖它。

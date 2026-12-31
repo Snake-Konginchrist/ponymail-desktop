@@ -1,16 +1,12 @@
-//! MCP 命令入口：通过标准输入输出向 personal Agent 提供只读的邮箱工具。
-//! 这里只做协议适配。标准输出专用于协议消息，提示和错误一律写到标准错误。
+//! MCP 协议适配：声明只读工具，并在任意一条双向数据流上提供服务。
+//! 这里不关心数据流来自哪里，进程的启动、停止和重启由 service 模块负责。
 
-mod source;
-mod types;
-
-use crate::db::Store;
+use crate::readonly::*;
 use rmcp::{
     Json, ServerHandler, ServiceExt, handler::server::wrapper::Parameters, tool, tool_handler,
-    tool_router, transport::stdio,
+    tool_router,
 };
-use source::Source;
-use types::*;
+use tokio::io::{AsyncRead, AsyncWrite};
 
 struct Server(Source);
 
@@ -90,35 +86,18 @@ impl Server {
 )]
 impl ServerHandler for Server {}
 
-/// 与界面使用同一个数据目录。目录规则和 Tauri 的 app_local_data_dir 一致。
-fn store() -> Result<Store, String> {
-    let dir = dirs::data_local_dir().ok_or("无法确定本机应用数据目录")?;
-    Ok(Store::within(
-        dir.join(&crate::context().config().identifier),
-    ))
-}
-
-async fn serve() -> Result<(), String> {
-    let server = Server(Source::new(store()?));
-    let running = server
-        .serve(stdio())
+/// 为一个调用方提供服务，直到对方断开。
+pub async fn serve(
+    source: Source,
+    reader: impl AsyncRead + Send + Unpin + 'static,
+    writer: impl AsyncWrite + Send + Unpin + 'static,
+) -> Result<(), String> {
+    let running = Server(source)
+        .serve((reader, writer))
         .await
         .map_err(|_| "MCP 连接初始化失败")?;
-    running.waiting().await.map_err(|_| "MCP 服务异常结束")?;
+    running.waiting().await.map_err(|_| "MCP 连接异常结束")?;
     Ok(())
-}
-
-/// 调用方关闭标准输入后正常退出。
-pub fn run() {
-    let result = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-        .map_err(|_| "无法启动 MCP 服务".to_owned())
-        .and_then(|runtime| runtime.block_on(serve()));
-    if let Err(message) = result {
-        eprintln!("{message}");
-        std::process::exit(1);
-    }
 }
 
 #[cfg(test)]

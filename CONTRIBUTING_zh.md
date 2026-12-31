@@ -34,7 +34,14 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D w
 - 代码注释使用中文，说明原因，不复述代码。
 - 手写源文件不超过 250 行，每行不超过 300 个字符。
 - 依赖通过 `pnpm add` / `pnpm remove`、`cargo add` / `cargo remove` 或 `pnpm tauri add` / `pnpm tauri remove` 增删，不手动修改锁文件。
+- 新增或修改邮箱服务商时，只改 `src/settings/providers.json`，不写进代码。`domains` 填写邮箱域名；使用各公司自有域名的企业邮箱留空。配置会打包进应用，修改后需要重新构建。
 - 所有邮件内容都视为不可信数据。不得记录密码或邮件内容。
-- MCP 命令保持只读，并独立于界面代码。
+- MCP 和命令行工具保持只读，并独立于界面代码。
 - 中英文文档同步更新。
 - 图标由 `public/pony.png` 生成，命令为 `pnpm tauri icon public/pony.png`。
+
+## 打包安装包
+
+仓库维护者在 GitHub 的 Actions 页面打开“打包安装包”，点击 Run workflow 手动触发。推送代码、标签或合并请求都不会触发打包。
+
+工作流会在 macOS、Windows 和 Linux 上运行测试并生成安装包，文件可从该次运行的页面下载。勾选“创建 Release 草稿”后，安装包会附在以 `tauri.conf.json` 版本号命名的草稿里，由维护者检查后再公开。发布新版本前先更新这个版本号。

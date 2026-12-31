@@ -34,7 +34,14 @@ Run `pnpm build` again before `pnpm test` whenever you change the interface. Aut
 - Write code comments in Chinese and explain why, not what.
 - Keep handwritten source files within 250 lines and lines within 300 characters.
 - Add and remove dependencies with `pnpm add` / `pnpm remove`, `cargo add` / `cargo remove`, or `pnpm tauri add` / `pnpm tauri remove`. Don't edit lock files by hand.
+- Add or change mail providers in `src/settings/providers.json`, not in code. List the address domains in `domains`, or leave it empty for business mail that uses each company's own domain. The file is built into the app, so rebuild after a change.
 - Treat all message content as untrusted. Never log passwords or message contents.
-- Keep the MCP command read-only and independent of the interface.
+- Keep the MCP command and the command-line tool read-only and independent of the interface.
 - Update the English and Chinese documents together.
 - Generate icons from `public/pony.png` with `pnpm tauri icon public/pony.png`.
+
+## Package installers
+
+Maintainers start packaging by hand: open “打包安装包” (package installers) on the repository's Actions page and choose Run workflow. Pushing code or tags and opening pull requests never start it.
+
+The workflow runs the tests and builds installers on macOS, Windows and Linux. Download them from the page for that run. If you select the option to create a draft release, the installers are attached to a draft named after the version in `tauri.conf.json`, for a maintainer to check and publish. Update that version before you release a new one.

@@ -13,15 +13,16 @@ pub(super) fn required(host: &str) -> bool {
 }
 
 /// 必须在登录之后、任何 SELECT / EXAMINE / STATUS 之前调用。
-/// 只发送应用名称和版本，不包含账户或设备信息。
-pub(super) fn send(session: &mut MailSession) -> Result<(), String> {
+/// 只发送应用名称和版本，不包含账户或设备信息。返回服务器是否接受。
+/// 被拒绝时仍可继续，但调用方必须给出提示，不能当作成功。
+pub(super) fn send(session: &mut MailSession) -> Result<bool, String> {
     let command = format!(
         r#"ID ("name" "PonyMail" "version" "{}" "vendor" "PonyMail")"#,
         env!("CARGO_PKG_VERSION")
     );
     match session.run_command_and_check_ok(command) {
-        // 服务器拒绝 ID 不影响其他邮箱继续使用，真正受限时打开文件夹会给出错误。
-        Ok(()) | Err(imap::Error::No(_) | imap::Error::Bad(_)) => Ok(()),
+        Ok(()) => Ok(true),
+        Err(imap::Error::No(_) | imap::Error::Bad(_)) => Ok(false),
         Err(err) => Err(failure(err, "发送 IMAP 客户端标识失败").into()),
     }
 }
@@ -48,11 +49,15 @@ mod tests {
 
     #[test]
     fn id_is_sent_before_a_folder_is_opened() {
-        for reply in ["* ID (\"name\" \"x\")\r\na2 OK id\r\n", "a2 NO denied\r\n"] {
+        for (reply, accepted) in [
+            ("* ID (\"name\" \"x\")\r\na2 OK id\r\n", true),
+            ("a2 NO denied\r\n", false),
+            ("a2 BAD unknown\r\n", false),
+        ] {
             let (mut client, trace) = login(&format!(
                 "a1 OK logged in\r\n{reply}* 1 EXISTS\r\na3 OK [READ-ONLY] opened\r\n"
             ));
-            send(&mut client).unwrap();
+            assert_eq!(send(&mut client).unwrap(), accepted);
             client.examine("INBOX").unwrap();
             let commands = String::from_utf8(trace.lock().unwrap().commands.clone()).unwrap();
             let id = commands.find("a2 ID (\"name\" \"PonyMail\"").unwrap();

@@ -1,12 +1,13 @@
-//! 把工具调用转交给客户端已有的账户配置、系统凭据、IMAP 和邮件解析模块。
+//! 把读取请求转交给客户端已有的账户配置、系统凭据、IMAP 和邮件解析模块。
 //! 只引用读取函数，不接触发件、标记或移动，也不写入本地缓存。
 use super::types::*;
 use crate::{
     accounts,
-    db::{Reply, Store, password},
+    db::{Reply, Store},
     imap_client::{self, Filter, Found},
     mime,
     model::{Account, RawMail, Summary},
+    secret,
 };
 use mail_parser::DateTime;
 
@@ -24,7 +25,12 @@ impl Source {
         Self { store }
     }
 
-    /// 每次重新读取配置，在界面中添加或移除邮箱后不必重启 MCP。
+    /// 与界面使用同一个数据库。
+    pub fn local() -> Reply<Self> {
+        Ok(Self::new(Store::within(crate::data_dir()?)))
+    }
+
+    /// 每次重新读取配置，在界面中添加或移除邮箱后不必重启后台服务。
     fn all(&self) -> Reply<Vec<Account>> {
         // 首次使用前没有数据库，读取入口不替界面创建。
         if !self.store.0.exists() {
@@ -59,7 +65,7 @@ impl Source {
 
     pub fn folders(&self, input: FolderInput) -> Reply<FolderList> {
         let accounts = self.pick(input.account.as_deref())?;
-        let results = each(&accounts, |a| imap_client::folders(a, &password(&a.id)?));
+        let results = each(&accounts, |a| imap_client::folders(a, &secret::load(a)?));
         let accounts = accounts
             .iter()
             .zip(results)
@@ -97,7 +103,7 @@ impl Source {
         let folder = folder(input.folder);
         let limit = input.limit.unwrap_or(20).clamp(1, 50) as usize;
         let results = each(&accounts, |a| {
-            let secret = password(&a.id)?;
+            let secret = secret::load(a)?;
             imap_client::find(a, &secret, &folder, &filter, input.offset, limit)
         });
         Ok(merge(&accounts, &folder, results))
@@ -120,7 +126,7 @@ impl Source {
         let account = self.pick(Some(&input.account_id))?.remove(0);
         let raw = imap_client::read(
             &account,
-            &password(&account.id)?,
+            &secret::load(&account)?,
             &input.folder,
             input.uid_validity,
             input.uid,

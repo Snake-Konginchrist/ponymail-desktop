@@ -2,10 +2,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    // mcp 子命令只使用标准输入输出，不创建窗口。与界面共用一个程序，
-    // 系统凭据的访问授权才不必为另一个可执行文件重复设置。
-    if std::env::args().nth(1).as_deref() == Some("mcp") {
-        ponymail_desktop_lib::mcp::run()
+    // 带子命令时不创建窗口。命令和界面共用一个程序，系统凭据的访问授权
+    // 才不必为另一个可执行文件重复设置。
+    if ponymail_desktop_lib::cli::requested() {
+        ponymail_desktop_lib::cli::run()
     } else {
         ponymail_desktop_lib::run()
     }

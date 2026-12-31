@@ -16,6 +16,7 @@ fn account(id: &str) -> Account {
         smtp_tls: true,
         signature: String::new(),
         color: String::new(),
+        proxy: Default::default(),
     }
 }
 

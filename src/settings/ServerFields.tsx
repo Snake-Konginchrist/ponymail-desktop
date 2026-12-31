@@ -1,5 +1,12 @@
 import { WandSparkles } from "lucide-react";
-import { fillBlanks, presetFor, type Draft } from "./account";
+import {
+  fillBlanks,
+  presetFor,
+  providerOf,
+  providers,
+  serverFields,
+  type Draft,
+} from "./account";
 
 interface Props {
   draft: Draft;
@@ -17,13 +24,29 @@ export default function ServerFields({ draft, update }: Props) {
     <section className="pm-settings-servers">
       <div className="pm-settings-caption">
         <h3>邮件服务器</h3>
+        <select
+          name="provider"
+          aria-label="邮箱服务商"
+          value={providerOf(draft)?.name ?? ""}
+          onChange={(e) => {
+            const chosen = providers.find((p) => p.name === e.target.value);
+            if (chosen) update(serverFields(chosen.servers));
+          }}
+        >
+          <option value="" disabled>
+            选择服务商
+          </option>
+          {providers.map(({ name }) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
         <button
           type="button"
           className="pm-settings-link"
           disabled={!preset || !incomplete}
           title={
             !preset
-              ? "未匹配到本地预设，请手动填写"
+              ? "未匹配到本地预设，请选择服务商或手动填写"
               : "仅填写空白的服务器、端口和加密方式"
           }
           onClick={() => preset && update(fillBlanks(draft, preset))}
