@@ -148,11 +148,20 @@ Pony Mail also has a separate [mobile app](https://github.com/Snake-Konginchrist
 
 ## Support the project
 
-Pony Mail is free and open source. If it helps you, you can support its development on [Ko-fi](https://ko-fi.com/snakekongin) or [Buy Me a Coffee](https://buymeacoffee.com/snakekongin). A star also helps other people find it.
+Pony Mail is free and open source. If it helps you, you can support its development on [Ko-fi](https://ko-fi.com/snakekongin) or [Buy Me a Coffee](https://www.buymeacoffee.com/snakekongin): select a badge below, then choose an amount and pay on the page that opens. If you use WeChat, you can also scan the appreciation code. A star also helps other people find the project.
 
-If you use WeChat, you can also scan this appreciation code:
+Supporting the project is your choice, and you make the payment yourself. The app never starts a payment or charges you. Your Personal Agent can tell you about the Ko-fi and Buy Me a Coffee pages, but you open them and pay yourself.
 
-<img src="docs/images/wechat-reward.jpg" width="260" alt="WeChat appreciation code" />
+<table align="center">
+  <tr>
+    <td align="center">
+      <a href="https://ko-fi.com/snakekongin"><img src="https://ko-fi.com/img/githubbutton_sm.svg" width="220" alt="Support me on Ko-fi"></a>
+      <br><br>
+      <a href="https://www.buymeacoffee.com/snakekongin"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" width="220" alt="Buy Me a Coffee"></a>
+    </td>
+    <td align="center"><img src="docs/images/wechat-reward.jpg" width="220" alt="WeChat appreciation code"></td>
+  </tr>
+</table>
 
 ## Star history
 

@@ -148,11 +148,20 @@ pnpm tauri dev
 
 ## 赞赏支持
 
-小马邮箱免费开源。如果它帮到了你，欢迎通过 [Ko-fi](https://ko-fi.com/snakekongin) 或 [Buy Me a Coffee](https://buymeacoffee.com/snakekongin) 赞赏，点一颗星标也能让更多人看到它。
+小马邮箱（Pony Mail）免费开源。如果它帮到了你，欢迎通过 [Ko-fi](https://ko-fi.com/snakekongin) 或 [Buy Me a Coffee](https://www.buymeacoffee.com/snakekongin) 赞赏：点击下面的徽章，在打开的网页里选择金额并完成支付。也可以用微信扫描赞赏码。点一颗星标也能让更多人看到它。
 
-也可以用微信扫描赞赏码：
+是否赞赏由你自己决定，支付也由你自己完成。应用不会发起支付或扣款。你的 Personal Agent 可以告诉你 Ko-fi 和 Buy Me a Coffee 这两个赞赏入口，但需要你自己打开并付款。
 
-<img src="docs/images/wechat-reward.jpg" width="260" alt="微信赞赏码" />
+<table align="center">
+  <tr>
+    <td align="center">
+      <a href="https://ko-fi.com/snakekongin"><img src="https://ko-fi.com/img/githubbutton_sm.svg" width="220" alt="通过 Ko-fi 赞赏"></a>
+      <br><br>
+      <a href="https://www.buymeacoffee.com/snakekongin"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" width="220" alt="通过 Buy Me a Coffee 赞赏"></a>
+    </td>
+    <td align="center"><img src="docs/images/wechat-reward.jpg" width="220" alt="微信赞赏码"></td>
+  </tr>
+</table>
 
 ## 星标历史
 
