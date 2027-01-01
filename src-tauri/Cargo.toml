@@ -1,6 +1,6 @@
 [package]
 name = "ponymail-desktop"
-version = "0.1.1"
+version = "0.1.0"
 description = "Pony Mail Desktop for macOS, Windows and Linux"
 authors = ["Pony Mail contributors"]
 edition = "2024"
