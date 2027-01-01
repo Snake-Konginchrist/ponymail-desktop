@@ -12,12 +12,11 @@ import { basename, join } from "node:path";
 
 const repository = "https://github.com/Snake-Konginchrist/ponymail-desktop";
 const assets = [
-  { ext: ".dmg", suffix: "_universal.dmg", platforms: [] },
-  {
-    ext: ".app.tar.gz",
-    suffix: "_universal.app.tar.gz",
-    platforms: ["darwin-aarch64", "darwin-x86_64"],
-  },
+  // 文件名使用 x64，Tauri 更新协议使用 x86_64。
+  { ext: "_aarch64.dmg", suffix: "_aarch64.dmg", platforms: [] },
+  { ext: "_x64.dmg", suffix: "_x64.dmg", platforms: [] },
+  { ext: "_aarch64.app.tar.gz", suffix: "_aarch64.app.tar.gz", platforms: ["darwin-aarch64"] },
+  { ext: "_x64.app.tar.gz", suffix: "_x64.app.tar.gz", platforms: ["darwin-x86_64"] },
   { ext: ".exe", suffix: "_x64-setup.exe", platforms: ["windows-x86_64"] },
   { ext: ".AppImage", suffix: "_amd64.AppImage", platforms: ["linux-x86_64"] },
   { ext: ".deb", suffix: "_amd64.deb", platforms: ["linux-x86_64-deb"] },

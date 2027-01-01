@@ -29,7 +29,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          git ls-files --error-unmatch scripts/collect-release.mjs src-tauri/tauri.release.conf.json
+          git ls-files --error-unmatch scripts/package-macos.sh scripts/collect-release.mjs src-tauri/tauri.release.conf.json
           if [ "${{ inputs.draft_release }}" = true ]; then bash scripts/check-release.sh; fi
 
   package:
@@ -43,11 +43,8 @@ jobs:
         include:
           - name: macOS
             os: macos-latest
-            args: --target universal-apple-darwin --bundles app,dmg
-            files: |
-              src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
-              src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz
-              src-tauri/target/universal-apple-darwin/release/bundle/macos/*.sig
+            args: --bundles app,dmg
+            files: mac-installers/
           - name: Windows
             os: windows-latest
             args: --bundles nsis
@@ -130,7 +127,13 @@ jobs:
 
       # APPLE_ 开头的变量只在 macOS 上使用。身份名称用于防止误用其他类型的证书。
       - name: 打包并签名
-        run: pnpm tauri build --config src-tauri/tauri.release.conf.json ${{ matrix.args }} -- --locked
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            bash scripts/package-macos.sh
+          else
+            pnpm tauri build --config src-tauri/tauri.release.conf.json ${{ matrix.args }} -- --locked
+          fi
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           # 更新密钥没有密码，留空可避免打包时停下来询问。
@@ -140,14 +143,6 @@ jobs:
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
           APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
-
-      - name: 核对签名和公证
-        if: runner.os == 'macOS'
-        run: |
-          app="src-tauri/target/universal-apple-darwin/release/bundle/macos/Pony Mail.app"
-          codesign --verify --deep --strict --verbose=2 "$app"
-          xcrun stapler validate "$app"
-          spctl --assess --type execute --verbose=2 "$app"
 
       - name: 删除公证密钥
         if: always() && runner.os == 'macOS'
